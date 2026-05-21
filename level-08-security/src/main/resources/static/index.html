@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 8 — Security</title>
+<style>
+  :root{--green:#6db33f;--green-dark:#4f8a2e;--ink:#1b1f23;--muted:#5b6770;--bg:#f6f8f5;
+        --card:#fff;--border:#e3e8e1;--code-bg:#1b2733;--code-ink:#e6edf3;--key:#7ee787;--str:#a5d6ff;--cmt:#8b949e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  .top{background:linear-gradient(135deg,#2e3a2a,#1b2417);color:#fff;padding:30px 24px}.top .inner{max-width:860px;margin:0 auto}
+  .crumb{color:#bcd0b0;font-size:.85rem;margin-bottom:8px}.crumb a{color:#d6e2cf}
+  .top h1{margin:4px 0 4px;font-size:2rem}.top .lvl{display:inline-block;background:var(--green);color:#fff;font-weight:700;border-radius:8px;padding:3px 10px;font-size:.8rem;margin-bottom:10px}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 22px 60px}
+  h2{margin:36px 0 10px;font-size:1.45rem;border-bottom:2px solid var(--border);padding-bottom:6px}h3{margin:24px 0 6px;font-size:1.12rem}
+  p,li{font-size:1rem}
+  code{background:#eef2ec;padding:2px 6px;border-radius:5px;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.88em}
+  pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:10px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .k{color:var(--key)}.s{color:var(--str)}.c{color:var(--cmt);font-style:italic}
+  .learn{background:#eef5e8;border:1px solid #d6e6c9;border-radius:12px;padding:18px 22px;margin:22px 0}.learn h3{margin-top:0;color:var(--green-dark)}.learn ul{margin:8px 0 0;padding-left:20px}
+  .note{background:#fff7e6;border:1px solid #ffe1a8;border-left:4px solid #f0a500;padding:12px 16px;border-radius:8px;margin:18px 0}
+  .tip{background:#e8f1fb;border:1px solid #c4ddf6;border-left:4px solid #2b7de0;padding:12px 16px;border-radius:8px;margin:18px 0}
+  .warn{background:#fdecec;border:1px solid #f5c2c2;border-left:4px solid #d9534f;padding:12px 16px;border-radius:8px;margin:18px 0}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:.92rem;background:var(--card);border-radius:8px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}th{background:#eef2ec}tr:last-child td{border-bottom:none}
+  .run{background:#1b2733;color:#e6edf3;border-radius:10px;padding:14px 18px;margin:16px 0;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.85rem}.run .p{color:#7ee787}
+  .nav{display:flex;justify-content:space-between;margin-top:46px;gap:12px;flex-wrap:wrap}
+  .nav a{flex:1;min-width:200px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;transition:border-color .12s,transform .12s}
+  .nav a:hover{border-color:var(--green);transform:translateY(-2px)}.nav .lab{font-size:.78rem;color:var(--muted)}.nav .ttl{font-weight:600}.nav .next{text-align:right}
+  .pill{display:inline-block;background:#eef2ec;border:1px solid var(--border);border-radius:20px;padding:2px 12px;font-size:.8rem;margin:2px 4px 2px 0;color:var(--muted)}
+  .ex li{margin:8px 0}
+</style>
+</head>
+<body>
+<div class="top"><div class="inner">
+  <div class="crumb"><a href="../../../../../index.html">🌱 Course Home</a> / Level 8</div>
+  <div class="lvl">LEVEL 8 OF 10</div>
+  <h1>Security</h1>
+  <p>Who are you (authentication) and what may you do (authorization) — done right.</p>
+</div></div>
+
+<div class="wrap">
+  <div class="learn">
+    <h3>🎯 What you'll learn</h3>
+    <ul>
+      <li>Authentication vs authorization</li>
+      <li>Spring Security's "secure by default" model and the <code>SecurityFilterChain</code></li>
+      <li>Hashing passwords with <strong>BCrypt</strong> (never store plain text!)</li>
+      <li>Users, roles, and URL-based vs method-based authorization (<code>@PreAuthorize</code>)</li>
+      <li>How <strong>JWT</strong> token auth works, and how to add it (full code below)</li>
+      <li>Testing secured endpoints</li>
+    </ul>
+  </div>
+
+  <h2>1. Two words you must not confuse</h2>
+  <table>
+    <tr><th>Term</th><th>Question</th><th>Example</th></tr>
+    <tr><td><strong>Authentication</strong> (authn)</td><td>Who are you?</td><td>logging in with username + password</td></tr>
+    <tr><td><strong>Authorization</strong> (authz)</td><td>What may you do?</td><td>"only admins can delete users"</td></tr>
+  </table>
+
+  <h2>2. Secure by default</h2>
+  <p>Add <code>spring-boot-starter-security</code> and <em>every</em> endpoint is instantly protected — Boot
+  even prints a generated password at startup. You then write a <code>SecurityFilterChain</code> to define
+  your own rules and users. The filter chain is the rulebook every request passes through.</p>
+
+  <h2>3. Never store plain-text passwords</h2>
+<pre><code><span class="k">@Bean</span>
+PasswordEncoder passwordEncoder() {
+    <span class="k">return new</span> BCryptPasswordEncoder();   <span class="c">// hashes + salts; deliberately slow</span>
+}</code></pre>
+  <div class="warn"><strong>Rule:</strong> store only the BCrypt <em>hash</em>. On login, Spring hashes the
+  submitted password and compares hashes — the real password is never stored or logged.</div>
+
+  <h2>4. Where users come from</h2>
+  <p>A <code>UserDetailsService</code> answers "given a username, give me that user (hash + roles)." This demo
+  uses an in-memory list:</p>
+<pre><code><span class="k">@Bean</span>
+UserDetailsService users(PasswordEncoder encoder) {
+    UserDetails user = User.withUsername(<span class="s">"user"</span>)
+        .password(encoder.encode(<span class="s">"password"</span>)).roles(<span class="s">"USER"</span>).build();
+    UserDetails admin = User.withUsername(<span class="s">"admin"</span>)
+        .password(encoder.encode(<span class="s">"admin"</span>)).roles(<span class="s">"ADMIN"</span>, <span class="s">"USER"</span>).build();
+    <span class="k">return new</span> InMemoryUserDetailsManager(user, admin);
+}</code></pre>
+  <p><strong>Real apps</strong> load users from a database instead — see the snippet at the bottom.</p>
+  <div class="note"><code>roles("ADMIN")</code> is stored as the authority <code>ROLE_ADMIN</code>. Keep that in mind:
+  <code>hasRole("ADMIN")</code> and <code>hasAuthority("ROLE_ADMIN")</code> mean the same thing.</div>
+
+  <h2>5. The filter chain — your authorization rules</h2>
+<pre><code>http
+  .csrf(csrf -&gt; csrf.disable())                         <span class="c">// see note below</span>
+  .authorizeHttpRequests(auth -&gt; auth
+      .requestMatchers(<span class="s">"/"</span>, <span class="s">"/api/public"</span>).permitAll()   <span class="c">// open</span>
+      .requestMatchers(<span class="s">"/api/admin/**"</span>).hasRole(<span class="s">"ADMIN"</span>)  <span class="c">// admins only</span>
+      .anyRequest().authenticated())                     <span class="c">// everything else: must log in</span>
+  .httpBasic(Customizer.withDefaults());                 <span class="c">// send user:pass each request</span></code></pre>
+  <p>Rules match top-to-bottom, so go specific → general. <code>permitAll</code>, <code>authenticated</code>,
+  <code>hasRole</code>, <code>hasAnyRole</code> are the everyday building blocks.</p>
+  <div class="tip"><strong>CSRF:</strong> protects cookie/session browser forms. For a stateless token/Basic API
+  it's commonly disabled (as here). For server-rendered apps using sessions, leave it ON.</div>
+
+  <h2>6. Method security — rules next to the code</h2>
+  <p>With <code>@EnableMethodSecurity</code>, you can guard individual methods. Great when the rule is about the
+  <em>action</em>, not the URL:</p>
+<pre><code><span class="k">@GetMapping</span>(<span class="s">"/reports"</span>)
+<span class="k">@PreAuthorize</span>(<span class="s">"hasRole('ADMIN')"</span>)    <span class="c">// non-admins get 403 before the method runs</span>
+<span class="k">public</span> Map&lt;String,Object&gt; reports() { ... }</code></pre>
+
+  <h2>7. The status codes of security</h2>
+  <table>
+    <tr><th>Status</th><th>Means</th></tr>
+    <tr><td><strong>401</strong> Unauthorized</td><td>not authenticated — who are you? (no/!bad credentials)</td></tr>
+    <tr><td><strong>403</strong> Forbidden</td><td>authenticated, but not allowed (wrong role)</td></tr>
+  </table>
+
+  <h2>8. Run it &amp; feel the rules</h2>
+  <div class="run"><span class="p">$</span> ./mvnw -pl level-08-security spring-boot:run</div>
+  <div class="run">
+    <span class="p"># public: works with no login</span><br>
+    curl localhost:8088/api/public<br><br>
+    <span class="p"># protected with no creds -> 401</span><br>
+    curl -i localhost:8088/api/me<br><br>
+    <span class="p"># as a normal user -> 200</span><br>
+    curl -u user:password localhost:8088/api/me<br><br>
+    <span class="p"># admin URL as a normal user -> 403</span><br>
+    curl -i -u user:password localhost:8088/api/admin/dashboard<br><br>
+    <span class="p"># admin URL as admin -> 200</span><br>
+    curl -u admin:admin localhost:8088/api/admin/dashboard
+  </div>
+
+  <h2>9. The next step: JWT (token authentication)</h2>
+  <p>HTTP Basic sends the password on <em>every</em> request — fine for learning, not ideal for real frontends.
+  The industry-standard alternative is a <strong>JWT</strong> (JSON Web Token):</p>
+  <ol>
+    <li>Client logs in once (<code>POST /auth/login</code> with username + password).</li>
+    <li>Server verifies and returns a <strong>signed token</strong> that encodes the user + roles + expiry.</li>
+    <li>Client sends it on each request: <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+    <li>Server verifies the signature (no DB lookup needed) and authorizes the request.</li>
+  </ol>
+  <p>A token is three base64 parts — <code>header.payload.signature</code> — and the signature is what makes it
+  tamper-proof. To add JWT to a Spring app you typically:</p>
+  <ul>
+    <li>Add a JWT library (e.g. <code>io.jsonwebtoken:jjwt</code>) and a secret key.</li>
+    <li>Write a <code>/auth/login</code> endpoint that authenticates and issues a token.</li>
+    <li>Add a <code>OncePerRequestFilter</code> that reads the <code>Bearer</code> token, validates it, and sets
+        the <code>Authentication</code> in the <code>SecurityContext</code>.</li>
+    <li>Switch the chain to stateless: <code>.sessionManagement(s -&gt; s.sessionCreationPolicy(STATELESS))</code>.</li>
+  </ul>
+  <p>Sketch of the token filter:</p>
+<pre><code><span class="k">public class</span> JwtFilter <span class="k">extends</span> OncePerRequestFilter {
+  <span class="k">protected void</span> doFilterInternal(req, res, chain) {
+    String header = req.getHeader(<span class="s">"Authorization"</span>);
+    <span class="k">if</span> (header != <span class="k">null</span> &amp;&amp; header.startsWith(<span class="s">"Bearer "</span>)) {
+      String token = header.substring(7);
+      <span class="k">if</span> (jwt.isValid(token)) {
+        <span class="k">var</span> auth = jwt.toAuthentication(token);          <span class="c">// user + roles from the token</span>
+        SecurityContextHolder.getContext().setAuthentication(auth);
+      }
+    }
+    chain.doFilter(req, res);
+  }
+}</code></pre>
+  <div class="note">We keep the runnable demo on HTTP Basic so the build stays simple, but the steps above are
+  exactly what a production JWT setup looks like. Implementing it end-to-end is the perfect stretch exercise.</div>
+
+  <h2>10. Loading users from a database (real-world)</h2>
+<pre><code><span class="k">@Service</span>
+<span class="k">public class</span> DbUserDetailsService <span class="k">implements</span> UserDetailsService {
+  <span class="k">private final</span> UserRepository users;   <span class="c">// a JpaRepository&lt;AppUser, Long&gt;</span>
+  <span class="k">public</span> UserDetails loadUserByUsername(String username) {
+    AppUser u = users.findByUsername(username)
+        .orElseThrow(() -&gt; <span class="k">new</span> UsernameNotFoundException(username));
+    <span class="k">return</span> User.withUsername(u.getUsername())
+        .password(u.getPasswordHash())          <span class="c">// already BCrypt-hashed in the DB</span>
+        .roles(u.getRoles().toArray(String[]::new))
+        .build();
+  }
+}</code></pre>
+
+  <p><span class="pill">authn vs authz</span><span class="pill">SecurityFilterChain</span><span class="pill">BCrypt</span>
+     <span class="pill">UserDetailsService</span><span class="pill">roles / authorities</span><span class="pill">httpBasic</span>
+     <span class="pill">@PreAuthorize</span><span class="pill">401 vs 403</span><span class="pill">CSRF</span><span class="pill">JWT</span></p>
+
+  <h2>✏️ Exercises</h2>
+  <ol class="ex">
+    <li>Add a third user with only <code>ROLE_USER</code> and confirm they get 403 on <code>/api/reports</code>.</li>
+    <li>Add a new endpoint <code>/api/user/profile</code> open to any authenticated user; verify 401 without creds.</li>
+    <li>Change <code>/api/admin/**</code> to require <code>hasAnyRole("ADMIN","MANAGER")</code>.</li>
+    <li><strong>Stretch:</strong> implement JWT login + a token filter following section 9.</li>
+  </ol>
+
+  <div class="nav">
+    <a href="../../../../../level-07-testing/src/main/resources/static/index.html"><div class="lab">← Previous</div><div class="ttl">Level 7: Testing</div></a>
+    <a class="next" href="../../../../../level-09-production-ready/src/main/resources/static/index.html"><div class="lab">Next →</div><div class="ttl">Level 9: Production-Ready</div></a>
+  </div>
+</div>
+</body>
+</html>

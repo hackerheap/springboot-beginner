@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 3 — Dependency Injection</title>
+<style>
+  :root{--green:#6db33f;--green-dark:#4f8a2e;--ink:#1b1f23;--muted:#5b6770;--bg:#f6f8f5;
+        --card:#fff;--border:#e3e8e1;--code-bg:#1b2733;--code-ink:#e6edf3;--key:#7ee787;--str:#a5d6ff;--cmt:#8b949e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  .top{background:linear-gradient(135deg,#2e3a2a,#1b2417);color:#fff;padding:30px 24px}.top .inner{max-width:860px;margin:0 auto}
+  .crumb{color:#bcd0b0;font-size:.85rem;margin-bottom:8px}.crumb a{color:#d6e2cf}
+  .top h1{margin:4px 0 4px;font-size:2rem}.top .lvl{display:inline-block;background:var(--green);color:#fff;font-weight:700;border-radius:8px;padding:3px 10px;font-size:.8rem;margin-bottom:10px}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 22px 60px}
+  h2{margin:36px 0 10px;font-size:1.45rem;border-bottom:2px solid var(--border);padding-bottom:6px}h3{margin:24px 0 6px;font-size:1.12rem}
+  p,li{font-size:1rem}
+  code{background:#eef2ec;padding:2px 6px;border-radius:5px;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.88em}
+  pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:10px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .k{color:var(--key)}.s{color:var(--str)}.c{color:var(--cmt);font-style:italic}
+  .learn{background:#eef5e8;border:1px solid #d6e6c9;border-radius:12px;padding:18px 22px;margin:22px 0}.learn h3{margin-top:0;color:var(--green-dark)}.learn ul{margin:8px 0 0;padding-left:20px}
+  .note{background:#fff7e6;border:1px solid #ffe1a8;border-left:4px solid #f0a500;padding:12px 16px;border-radius:8px;margin:18px 0}
+  .tip{background:#e8f1fb;border:1px solid #c4ddf6;border-left:4px solid #2b7de0;padding:12px 16px;border-radius:8px;margin:18px 0}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:.92rem;background:var(--card);border-radius:8px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}th{background:#eef2ec}tr:last-child td{border-bottom:none}
+  .run{background:#1b2733;color:#e6edf3;border-radius:10px;padding:14px 18px;margin:16px 0;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.85rem}.run .p{color:#7ee787}
+  .nav{display:flex;justify-content:space-between;margin-top:46px;gap:12px;flex-wrap:wrap}
+  .nav a{flex:1;min-width:200px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;transition:border-color .12s,transform .12s}
+  .nav a:hover{border-color:var(--green);transform:translateY(-2px)}.nav .lab{font-size:.78rem;color:var(--muted)}.nav .ttl{font-weight:600}.nav .next{text-align:right}
+  .pill{display:inline-block;background:#eef2ec;border:1px solid var(--border);border-radius:20px;padding:2px 12px;font-size:.8rem;margin:2px 4px 2px 0;color:var(--muted)}
+  .ex li{margin:8px 0}
+</style>
+</head>
+<body>
+<div class="top"><div class="inner">
+  <div class="crumb"><a href="../../../../../index.html">🌱 Course Home</a> / Level 3</div>
+  <div class="lvl">LEVEL 3 OF 10</div>
+  <h1>Dependency Injection</h1>
+  <p>The idea that makes Spring "Spring". Stop calling <code>new</code>; declare what you need.</p>
+</div></div>
+
+<div class="wrap">
+  <div class="learn">
+    <h3>🎯 What you'll learn</h3>
+    <ul>
+      <li>What dependency injection (DI) really is, and why it's worth it</li>
+      <li>The stereotype annotations: <code>@Component</code>, <code>@Service</code>, <code>@Repository</code>, <code>@Controller</code></li>
+      <li><strong>Constructor injection</strong> (the recommended style) vs field/setter injection</li>
+      <li>Defining beans you don't own with <code>@Configuration</code> + <code>@Bean</code></li>
+      <li>Choosing between multiple beans with <code>@Primary</code> and <code>@Qualifier</code></li>
+    </ul>
+  </div>
+
+  <h2>1. The problem DI solves</h2>
+  <p>Imagine a controller that needs a service:</p>
+<pre><code><span class="c">// Without DI — the controller is welded to one exact class:</span>
+<span class="k">public class</span> QuoteController {
+    <span class="k">private</span> QuoteService service = <span class="k">new</span> RandomQuoteService(<span class="k">new</span> Random());
+}</code></pre>
+  <p>This is rigid. The controller now <em>owns</em> the creation of its dependencies, knows their
+  concrete types, and is painful to test (you can't swap in a fake). DI flips this around:</p>
+<pre><code><span class="c">// With DI — the controller just asks; Spring supplies:</span>
+<span class="k">public class</span> QuoteController {
+    <span class="k">private final</span> QuoteService service;
+    <span class="k">public</span> QuoteController(QuoteService service) {  <span class="c">// Spring injects it</span>
+        <span class="k">this</span>.service = service;
+    }
+}</code></pre>
+  <p>Now the controller depends on an <em>interface</em>, never says <code>new</code>, and can be handed a
+  fake in tests. That's <strong>Inversion of Control</strong> in action.</p>
+
+  <h2>2. Stereotypes — flavours of <code>@Component</code></h2>
+  <p>All four create beans. The different names document the <em>role</em> of the class:</p>
+  <table>
+    <tr><th>Annotation</th><th>Put it on…</th></tr>
+    <tr><td><code>@Component</code></td><td>any generic Spring-managed bean</td></tr>
+    <tr><td><code>@Service</code></td><td>business-logic classes (the "service layer")</td></tr>
+    <tr><td><code>@Repository</code></td><td>data-access classes (adds DB exception translation)</td></tr>
+    <tr><td><code>@Controller</code> / <code>@RestController</code></td><td>web request handlers</td></tr>
+  </table>
+
+  <h2>3. Three ways to inject (use the first one)</h2>
+<pre><code><span class="c">// ✅ CONSTRUCTOR injection — recommended. Fields can be final; deps are explicit.</span>
+<span class="k">public</span> QuoteController(QuoteService service) { <span class="k">this</span>.service = service; }
+
+<span class="c">// ⚠️ FIELD injection — concise but hides dependencies and hurts testability.</span>
+<span class="k">@Autowired</span> <span class="k">private</span> QuoteService service;
+
+<span class="c">// ⚠️ SETTER injection — occasionally useful for optional dependencies.</span>
+<span class="k">@Autowired</span> <span class="k">public void</span> setService(QuoteService s) { <span class="k">this</span>.service = s; }</code></pre>
+  <div class="tip"><strong>You rarely need <code>@Autowired</code>.</strong> If a class has exactly one
+  constructor, Spring uses it automatically — no annotation required.</div>
+
+  <h2>4. Beans you don't own: <code>@Configuration</code> + <code>@Bean</code></h2>
+  <p><code>@Component</code> only works on classes you can edit. To make a managed bean out of a class from
+  a library (here, <code>java.util.Random</code>), define it in a config class:</p>
+<pre><code><span class="k">@Configuration</span>
+<span class="k">public class</span> AppConfig {
+    <span class="k">@Bean</span>
+    <span class="k">public</span> Random random() {
+        <span class="k">return new</span> Random();
+    }
+}</code></pre>
+  <p>Now any bean that needs a <code>Random</code> (like <code>RandomQuoteService</code>) gets this one injected.</p>
+
+  <h2>5. Two beans, same type: <code>@Primary</code> &amp; <code>@Qualifier</code></h2>
+  <p>This app has <em>two</em> <code>QuoteService</code> implementations. When two beans fit one slot, Spring
+  needs a tie-breaker:</p>
+<pre><code><span class="k">@Service @Primary</span>                    <span class="c">// the default choice</span>
+<span class="k">public class</span> RandomQuoteService <span class="k">implements</span> QuoteService { ... }
+
+<span class="k">@Service</span>(<span class="s">"fixed"</span>)                    <span class="c">// bean named "fixed"</span>
+<span class="k">public class</span> FixedQuoteService <span class="k">implements</span> QuoteService { ... }</code></pre>
+<pre><code><span class="c">// Inject the default, OR demand a specific one by name:</span>
+<span class="k">public</span> QuoteController(QuoteService <span class="c">/*primary*/</span> q,
+                       <span class="k">@Qualifier</span>(<span class="s">"fixed"</span>) QuoteService fixed) { ... }</code></pre>
+
+  <h2>6. Bean scope (good to know)</h2>
+  <p>By default beans are <strong>singletons</strong> — Spring creates <em>one</em> instance and shares it
+  everywhere. That's why beans should be stateless. Other scopes exist
+  (<code>prototype</code>, <code>request</code>, <code>session</code>) but the singleton default covers the
+  vast majority of cases.</p>
+
+  <h2>7. Run it</h2>
+  <div class="run"><span class="p">$</span> ./mvnw -pl level-03-dependency-injection spring-boot:run</div>
+  <div class="run">
+    http://localhost:8083/api/quote        <span class="c">&larr; random (the @Primary service)</span><br>
+    http://localhost:8083/api/quote/fixed  <span class="c">&larr; the @Qualifier("fixed") service</span><br>
+    http://localhost:8083/api/quotes
+  </div>
+
+  <p><span class="pill">DI / IoC</span><span class="pill">@Component</span><span class="pill">@Service</span>
+     <span class="pill">@Repository</span><span class="pill">constructor injection</span><span class="pill">@Bean</span>
+     <span class="pill">@Configuration</span><span class="pill">@Primary</span><span class="pill">@Qualifier</span><span class="pill">singleton scope</span></p>
+
+  <h2>✏️ Exercises</h2>
+  <ol class="ex">
+    <li>Add a third <code>QuoteService</code> implementation and give it a name; expose it on a new endpoint with <code>@Qualifier</code>.</li>
+    <li>Remove <code>@Primary</code> from <code>RandomQuoteService</code> and rerun. Read the startup error — it's Spring saying "two candidates, no winner." Then fix it.</li>
+    <li>Add a <code>Clock</code> <code>@Bean</code> to <code>AppConfig</code> and inject it into a service to timestamp quotes.</li>
+    <li>Convert the controller to <strong>field injection</strong> with <code>@Autowired</code>, then change it back — note why constructor injection reads better.</li>
+  </ol>
+
+  <div class="nav">
+    <a href="../../../../../level-02-rest-controllers/src/main/resources/static/index.html"><div class="lab">← Previous</div><div class="ttl">Level 2: REST Controllers</div></a>
+    <a class="next" href="../../../../../level-04-configuration-profiles/src/main/resources/static/index.html"><div class="lab">Next →</div><div class="ttl">Level 4: Configuration & Profiles</div></a>
+  </div>
+</div>
+</body>
+</html>

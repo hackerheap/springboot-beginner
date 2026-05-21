@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 9 — Production-Ready</title>
+<style>
+  :root{--green:#6db33f;--green-dark:#4f8a2e;--ink:#1b1f23;--muted:#5b6770;--bg:#f6f8f5;
+        --card:#fff;--border:#e3e8e1;--code-bg:#1b2733;--code-ink:#e6edf3;--key:#7ee787;--str:#a5d6ff;--cmt:#8b949e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  .top{background:linear-gradient(135deg,#2e3a2a,#1b2417);color:#fff;padding:30px 24px}.top .inner{max-width:860px;margin:0 auto}
+  .crumb{color:#bcd0b0;font-size:.85rem;margin-bottom:8px}.crumb a{color:#d6e2cf}
+  .top h1{margin:4px 0 4px;font-size:2rem}.top .lvl{display:inline-block;background:var(--green);color:#fff;font-weight:700;border-radius:8px;padding:3px 10px;font-size:.8rem;margin-bottom:10px}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 22px 60px}
+  h2{margin:36px 0 10px;font-size:1.45rem;border-bottom:2px solid var(--border);padding-bottom:6px}h3{margin:24px 0 6px;font-size:1.12rem}
+  p,li{font-size:1rem}
+  code{background:#eef2ec;padding:2px 6px;border-radius:5px;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.88em}
+  pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:10px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .k{color:var(--key)}.s{color:var(--str)}.c{color:var(--cmt);font-style:italic}
+  .learn{background:#eef5e8;border:1px solid #d6e6c9;border-radius:12px;padding:18px 22px;margin:22px 0}.learn h3{margin-top:0;color:var(--green-dark)}.learn ul{margin:8px 0 0;padding-left:20px}
+  .note{background:#fff7e6;border:1px solid #ffe1a8;border-left:4px solid #f0a500;padding:12px 16px;border-radius:8px;margin:18px 0}
+  .tip{background:#e8f1fb;border:1px solid #c4ddf6;border-left:4px solid #2b7de0;padding:12px 16px;border-radius:8px;margin:18px 0}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:.92rem;background:var(--card);border-radius:8px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}th{background:#eef2ec}tr:last-child td{border-bottom:none}
+  .run{background:#1b2733;color:#e6edf3;border-radius:10px;padding:14px 18px;margin:16px 0;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.85rem}.run .p{color:#7ee787}
+  .nav{display:flex;justify-content:space-between;margin-top:46px;gap:12px;flex-wrap:wrap}
+  .nav a{flex:1;min-width:200px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;transition:border-color .12s,transform .12s}
+  .nav a:hover{border-color:var(--green);transform:translateY(-2px)}.nav .lab{font-size:.78rem;color:var(--muted)}.nav .ttl{font-weight:600}.nav .next{text-align:right}
+  .pill{display:inline-block;background:#eef2ec;border:1px solid var(--border);border-radius:20px;padding:2px 12px;font-size:.8rem;margin:2px 4px 2px 0;color:var(--muted)}
+  .ex li{margin:8px 0}
+</style>
+</head>
+<body>
+<div class="top"><div class="inner">
+  <div class="crumb"><a href="../../../../../index.html">🌱 Course Home</a> / Level 9</div>
+  <div class="lvl">LEVEL 9 OF 10</div>
+  <h1>Production-Ready</h1>
+  <p>The operational features that separate a demo from a deployable service.</p>
+</div></div>
+
+<div class="wrap">
+  <div class="learn">
+    <h3>🎯 What you'll learn</h3>
+    <ul>
+      <li><strong>Actuator</strong>: health, metrics, info — how ops & Kubernetes monitor your app</li>
+      <li><strong>OpenAPI / Swagger UI</strong>: interactive, auto-generated API docs</li>
+      <li><strong>Caching</strong> with <code>@Cacheable</code> to skip expensive work</li>
+      <li><strong>Scheduling</strong> with <code>@Scheduled</code> for background jobs</li>
+      <li><strong>Async</strong> with <code>@Async</code> + <code>CompletableFuture</code></li>
+      <li>Good logging habits</li>
+    </ul>
+  </div>
+
+  <h2>1. Actuator — observability out of the box</h2>
+  <p>Add <code>spring-boot-starter-actuator</code> and you get production endpoints under <code>/actuator</code>.
+  By default only <code>health</code> is exposed; open up more in config:</p>
+<pre><code><span class="c"># application.properties</span>
+management.endpoints.web.exposure.include=health,info,metrics,loggers,mappings
+management.endpoint.health.show-details=always</code></pre>
+  <table>
+    <tr><th>Endpoint</th><th>Tells you</th></tr>
+    <tr><td><code>/actuator/health</code></td><td>UP/DOWN — used by load balancers & K8s liveness/readiness probes</td></tr>
+    <tr><td><code>/actuator/info</code></td><td>arbitrary app info (version, build, etc.)</td></tr>
+    <tr><td><code>/actuator/metrics</code></td><td>JVM memory, CPU, HTTP timings, custom metrics…</td></tr>
+    <tr><td><code>/actuator/loggers</code></td><td>view & change log levels at runtime</td></tr>
+    <tr><td><code>/actuator/mappings</code></td><td>every URL your app handles</td></tr>
+  </table>
+  <h3>Custom health checks</h3>
+  <p>Implement <code>HealthIndicator</code> to report on your own dependencies. Actuator merges all of them — if
+  any is DOWN, overall health is DOWN:</p>
+<pre><code><span class="k">@Component</span>
+<span class="k">public class</span> AppHealthIndicator <span class="k">implements</span> HealthIndicator {
+    <span class="k">public</span> Health health() {
+        <span class="k">return</span> Health.up().withDetail(<span class="s">"note"</span>, <span class="s">"all good"</span>).build();
+    }
+}</code></pre>
+  <div class="note"><strong>Security reminder:</strong> Actuator endpoints can leak sensitive info. In production,
+  expose only what you need and protect them (e.g. with Spring Security from Level 8).</div>
+
+  <h2>2. OpenAPI / Swagger UI — docs that never go stale</h2>
+  <p>Add <code>springdoc-openapi-starter-webmvc-ui</code> and it scans your controllers to generate live API docs.
+  Annotate to enrich them:</p>
+<pre><code><span class="k">@Tag</span>(name = <span class="s">"Demo"</span>)
+<span class="k">@RestController</span>
+<span class="k">public class</span> DemoController {
+    <span class="k">@Operation</span>(summary = <span class="s">"Get a price (cached)"</span>)
+    <span class="k">@GetMapping</span>(<span class="s">"/api/price/{symbol}"</span>) ...
+}</code></pre>
+  <p>Then browse and even <em>call</em> your API at <code>/swagger-ui.html</code>. The raw spec is at
+  <code>/v3/api-docs</code> (handy for generating client code).</p>
+
+  <h2>3. Caching — don't compute the same thing twice</h2>
+  <p>Enable with <code>@EnableCaching</code>, then mark expensive, repeatable methods:</p>
+<pre><code><span class="k">@Cacheable</span>(<span class="s">"prices"</span>)
+<span class="k">public</span> BigDecimal getPrice(String symbol) {  <span class="c">// runs ONCE per symbol; then cached</span>
+    <span class="c">// slow lookup...</span>
+}</code></pre>
+  <table>
+    <tr><th>Annotation</th><th>Does</th></tr>
+    <tr><td><code>@Cacheable</code></td><td>return cached value if present, else run & store</td></tr>
+    <tr><td><code>@CachePut</code></td><td>always run, and update the cache</td></tr>
+    <tr><td><code>@CacheEvict</code></td><td>remove entries (e.g. when data changes)</td></tr>
+  </table>
+  <div class="tip">With no cache provider configured, Boot uses a simple in-memory map. Swap in Caffeine or
+  Redis later by adding a dependency — your annotations don't change.</div>
+
+  <h2>4. Scheduling — run jobs on a timer</h2>
+  <p>Enable with <code>@EnableScheduling</code>, then:</p>
+<pre><code><span class="k">@Scheduled</span>(fixedRate = 15_000)         <span class="c">// every 15s</span>
+<span class="k">public void</span> beat() { log.info(<span class="s">"heartbeat"</span>); }
+
+<span class="k">@Scheduled</span>(cron = <span class="s">"0 0 2 * * *"</span>)        <span class="c">// 2am daily</span>
+<span class="k">public void</span> nightlyCleanup() { ... }</code></pre>
+
+  <h2>5. Async — get off the request thread</h2>
+  <p>Enable with <code>@EnableAsync</code>. An <code>@Async</code> method runs on a background thread and returns a
+  <code>CompletableFuture</code> immediately:</p>
+<pre><code><span class="k">@Async</span>
+<span class="k">public</span> CompletableFuture&lt;String&gt; generateReport() { ... }</code></pre>
+  <div class="note"><code>@Async</code> only works when called from <em>another</em> bean (the proxy is what
+  triggers the threading) — calling it from inside the same class won't go async.</div>
+
+  <h2>6. Logging habits</h2>
+  <ul>
+    <li>Use SLF4J: <code>private static final Logger log = LoggerFactory.getLogger(MyClass.class);</code></li>
+    <li>Use levels correctly: <code>error</code> &gt; <code>warn</code> &gt; <code>info</code> &gt; <code>debug</code> &gt; <code>trace</code>.</li>
+    <li>Use placeholders, not concatenation: <code>log.info("user {} did {}", id, action);</code></li>
+    <li>Tune per package in config: <code>logging.level.com.learn=DEBUG</code> (recall Level 4).</li>
+  </ul>
+
+  <h2>7. Run it &amp; explore</h2>
+  <div class="run"><span class="p">$</span> ./mvnw -pl level-09-production-ready spring-boot:run</div>
+  <div class="run">
+    http://localhost:8089/swagger-ui.html        <span class="c">interactive API docs</span><br>
+    http://localhost:8089/actuator/health        <span class="c">see your custom indicator</span><br>
+    http://localhost:8089/actuator/metrics<br>
+    http://localhost:8089/actuator/info<br><br>
+    <span class="p"># caching in action — run twice, watch tookMs drop & no 2nd log line</span><br>
+    curl localhost:8089/api/price/ACME ; echo ; curl localhost:8089/api/price/ACME<br><br>
+    <span class="p"># async — note the background thread name</span><br>
+    curl localhost:8089/api/report
+  </div>
+  <p>And watch the terminal for the <code>💓 Heartbeat</code> log every 15 seconds.</p>
+
+  <p><span class="pill">Actuator</span><span class="pill">HealthIndicator</span><span class="pill">OpenAPI / Swagger</span>
+     <span class="pill">@EnableCaching / @Cacheable</span><span class="pill">@EnableScheduling / @Scheduled</span>
+     <span class="pill">@EnableAsync / @Async</span><span class="pill">SLF4J logging</span><span class="pill">metrics</span></p>
+
+  <h2>✏️ Exercises</h2>
+  <ol class="ex">
+    <li>Add <code>@CacheEvict(value="prices", allEntries=true)</code> to a new <code>POST /api/price/refresh</code> endpoint and confirm the next read is slow again.</li>
+    <li>Add a second <code>@Scheduled</code> task using a <code>cron</code> expression.</li>
+    <li>Add <code>@Operation</code>/<code>@Parameter</code> docs to the report endpoint and view them in Swagger UI.</li>
+    <li>Hit <code>/actuator/metrics/http.server.requests</code> after making a few calls and read the timings.</li>
+  </ol>
+
+  <div class="nav">
+    <a href="../../../../../level-08-security/src/main/resources/static/index.html"><div class="lab">← Previous</div><div class="ttl">Level 8: Security</div></a>
+    <a class="next" href="../../../../../level-10-capstone/src/main/resources/static/index.html"><div class="lab">Next →</div><div class="ttl">Level 10: Capstone</div></a>
+  </div>
+</div>
+</body>
+</html>

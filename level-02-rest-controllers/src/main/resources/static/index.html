@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 2 — REST Controllers</title>
+<style>
+  :root{--green:#6db33f;--green-dark:#4f8a2e;--ink:#1b1f23;--muted:#5b6770;--bg:#f6f8f5;
+        --card:#fff;--border:#e3e8e1;--code-bg:#1b2733;--code-ink:#e6edf3;--key:#7ee787;--str:#a5d6ff;--cmt:#8b949e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  .top{background:linear-gradient(135deg,#2e3a2a,#1b2417);color:#fff;padding:30px 24px}
+  .top .inner{max-width:860px;margin:0 auto}
+  .crumb{color:#bcd0b0;font-size:.85rem;margin-bottom:8px}.crumb a{color:#d6e2cf}
+  .top h1{margin:4px 0 4px;font-size:2rem}
+  .top .lvl{display:inline-block;background:var(--green);color:#fff;font-weight:700;border-radius:8px;padding:3px 10px;font-size:.8rem;margin-bottom:10px}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 22px 60px}
+  h2{margin:36px 0 10px;font-size:1.45rem;border-bottom:2px solid var(--border);padding-bottom:6px}
+  h3{margin:24px 0 6px;font-size:1.12rem}
+  p,li{font-size:1rem}
+  code{background:#eef2ec;padding:2px 6px;border-radius:5px;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.88em}
+  pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:10px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .k{color:var(--key)}.s{color:var(--str)}.c{color:var(--cmt);font-style:italic}
+  .learn{background:#eef5e8;border:1px solid #d6e6c9;border-radius:12px;padding:18px 22px;margin:22px 0}
+  .learn h3{margin-top:0;color:var(--green-dark)}.learn ul{margin:8px 0 0;padding-left:20px}
+  .note{background:#fff7e6;border:1px solid #ffe1a8;border-left:4px solid #f0a500;padding:12px 16px;border-radius:8px;margin:18px 0}
+  .tip{background:#e8f1fb;border:1px solid #c4ddf6;border-left:4px solid #2b7de0;padding:12px 16px;border-radius:8px;margin:18px 0}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:.92rem;background:var(--card);border-radius:8px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}th{background:#eef2ec}tr:last-child td{border-bottom:none}
+  .run{background:#1b2733;color:#e6edf3;border-radius:10px;padding:14px 18px;margin:16px 0;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.85rem}
+  .run .p{color:#7ee787}
+  .nav{display:flex;justify-content:space-between;margin-top:46px;gap:12px;flex-wrap:wrap}
+  .nav a{flex:1;min-width:200px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;transition:border-color .12s,transform .12s}
+  .nav a:hover{border-color:var(--green);transform:translateY(-2px)}.nav .lab{font-size:.78rem;color:var(--muted)}.nav .ttl{font-weight:600}.nav .next{text-align:right}
+  .pill{display:inline-block;background:#eef2ec;border:1px solid var(--border);border-radius:20px;padding:2px 12px;font-size:.8rem;margin:2px 4px 2px 0;color:var(--muted)}
+  .ex li{margin:8px 0}
+</style>
+</head>
+<body>
+<div class="top"><div class="inner">
+  <div class="crumb"><a href="../../../../../index.html">🌱 Course Home</a> / Level 2</div>
+  <div class="lvl">LEVEL 2 OF 10</div>
+  <h1>REST Controllers</h1>
+  <p>Turn your app into a web API that speaks HTTP and JSON.</p>
+</div></div>
+
+<div class="wrap">
+  <div class="learn">
+    <h3>🎯 What you'll learn</h3>
+    <ul>
+      <li>How adding one dependency turns your app into a web server</li>
+      <li><code>@RestController</code> and the request-mapping annotations</li>
+      <li>Reading input three ways: <strong>path variables</strong>, <strong>query params</strong>, <strong>request body</strong></li>
+      <li>Returning Java objects and getting JSON for free (Jackson)</li>
+      <li>A first feel for HTTP verbs (GET vs POST) and REST</li>
+    </ul>
+  </div>
+
+  <h2>1. From console to web server</h2>
+  <p>The only change from Level 1 is one dependency: <code>spring-boot-starter-web</code>. Adding it pulls
+  in <strong>Spring MVC</strong>, an embedded <strong>Tomcat</strong> server, and <strong>Jackson</strong>
+  (JSON library). Boot detects all this on the classpath and auto-configures a running web server. Your
+  app no longer prints-and-exits; it stays up, listening on a port.</p>
+  <div class="tip"><strong>"Embedded server"</strong> means the web server lives <em>inside</em> your app.
+  You don't install Tomcat separately — you just run a normal Java program and it serves HTTP. This is a
+  huge part of why Spring Boot is pleasant.</div>
+
+  <h2>2. What is REST (in one paragraph)?</h2>
+  <p>REST is a style for designing web APIs around <strong>resources</strong> (nouns, like "greetings"
+  or "books") that you act on with <strong>HTTP verbs</strong>: <code>GET</code> to read,
+  <code>POST</code> to create, <code>PUT</code>/<code>PATCH</code> to update, <code>DELETE</code> to remove.
+  Data usually travels as JSON. That's it for now — you'll build a full RESTful CRUD API in Level 5.</p>
+
+  <h2>3. The controller</h2>
+<pre><code><span class="k">@RestController</span>
+<span class="k">@RequestMapping</span>(<span class="s">"/api"</span>)        <span class="c">// common prefix for every method below</span>
+<span class="k">public class</span> GreetingController {
+
+    <span class="k">@GetMapping</span>(<span class="s">"/hello"</span>)        <span class="c">// GET /api/hello</span>
+    <span class="k">public</span> String hello() {
+        <span class="k">return</span> <span class="s">"Hello from Spring MVC!"</span>;
+    }
+}</code></pre>
+  <p><code>@RestController</code> tells Spring two things: this class handles web requests, <em>and</em>
+  whatever a method returns goes straight into the HTTP response body (as JSON when it's an object).</p>
+
+  <h2>4. Three ways to read input</h2>
+
+  <h3>① Path variable — part of the URL</h3>
+<pre><code><span class="k">@GetMapping</span>(<span class="s">"/greet/{name}"</span>)             <span class="c">// GET /api/greet/Ada</span>
+<span class="k">public</span> Greeting greet(<span class="k">@PathVariable</span> String name) {
+    <span class="k">return</span> Greeting.of(<span class="s">"Hello, "</span> + name + <span class="s">"!"</span>, <span class="s">"en"</span>);
+}</code></pre>
+  <p>Use path variables for <em>identifying</em> a resource (e.g. <code>/books/42</code>).</p>
+
+  <h3>② Query parameters — after the "?"</h3>
+<pre><code><span class="k">@GetMapping</span>(<span class="s">"/greet"</span>)                      <span class="c">// GET /api/greet?name=Ada&amp;lang=es</span>
+<span class="k">public</span> Greeting greet(
+        <span class="k">@RequestParam</span>(defaultValue = <span class="s">"world"</span>) String name,
+        <span class="k">@RequestParam</span>(name = <span class="s">"lang"</span>, defaultValue = <span class="s">"en"</span>) String language) { ... }</code></pre>
+  <p>Use query params for optional inputs: filtering, sorting, paging. <code>defaultValue</code> makes them optional.</p>
+
+  <h3>③ Request body — JSON sent by the client</h3>
+<pre><code><span class="k">@PostMapping</span>(<span class="s">"/greet"</span>)                     <span class="c">// POST /api/greet  with a JSON body</span>
+<span class="k">public</span> Greeting greet(<span class="k">@RequestBody</span> Map&lt;String,String&gt; body) { ... }</code></pre>
+  <p><code>@RequestBody</code> tells Jackson to parse the incoming JSON into a Java object. Use it with
+  <code>POST</code>/<code>PUT</code> to send structured data to the server.</p>
+
+  <h2>5. Objects in, JSON out</h2>
+  <p>Return a Java object and Jackson serializes it automatically:</p>
+<pre><code><span class="k">public record</span> Greeting(String message, String language, Instant at) { }</code></pre>
+<pre><code><span class="c">// becomes:</span>
+{ <span class="s">"message"</span>: <span class="s">"Hello, Ada!"</span>, <span class="s">"language"</span>: <span class="s">"en"</span>, <span class="s">"at"</span>: <span class="s">"2026-05-22T10:15:30Z"</span> }</code></pre>
+
+  <h2>6. Mapping cheat-sheet</h2>
+  <table>
+    <tr><th>Annotation</th><th>HTTP verb</th><th>Typical use</th></tr>
+    <tr><td><code>@GetMapping</code></td><td>GET</td><td>Read data (safe, no side-effects)</td></tr>
+    <tr><td><code>@PostMapping</code></td><td>POST</td><td>Create a new resource</td></tr>
+    <tr><td><code>@PutMapping</code></td><td>PUT</td><td>Replace an existing resource</td></tr>
+    <tr><td><code>@PatchMapping</code></td><td>PATCH</td><td>Partially update a resource</td></tr>
+    <tr><td><code>@DeleteMapping</code></td><td>DELETE</td><td>Remove a resource</td></tr>
+  </table>
+
+  <h2>7. Run it</h2>
+  <div class="run"><span class="p">$</span> ./mvnw -pl level-02-rest-controllers spring-boot:run</div>
+  <p>The app stays running. Try these in your browser or with curl:</p>
+  <div class="run">
+    http://localhost:8082/                 <span class="c">&larr; this lesson</span><br>
+    http://localhost:8082/api/hello<br>
+    http://localhost:8082/api/greet/Ada<br>
+    http://localhost:8082/api/greet?name=Ada&amp;lang=es<br><br>
+    <span class="p">$</span> curl -X POST localhost:8082/api/greet -H "Content-Type: application/json" -d "{\"name\":\"Ada\"}"
+  </div>
+  <p>Stop the server with <code>Ctrl+C</code>.</p>
+
+  <p><span class="pill">@RestController</span><span class="pill">@RequestMapping</span><span class="pill">@GetMapping</span>
+     <span class="pill">@PostMapping</span><span class="pill">@PathVariable</span><span class="pill">@RequestParam</span>
+     <span class="pill">@RequestBody</span><span class="pill">Jackson / JSON</span><span class="pill">HTTP verbs</span></p>
+
+  <h2>✏️ Exercises</h2>
+  <ol class="ex">
+    <li>Add a <code>GET /api/time</code> endpoint that returns the current time as a JSON object.</li>
+    <li>Add German (<code>de</code> → "Hallo, ") is already there — add Italian (<code>it</code> → "Ciao, ").</li>
+    <li>Make <code>greetPath</code> also accept an optional <code>?lang=</code> query param.</li>
+    <li>Create a <code>@PostMapping</code> that accepts a proper <code>record</code> as <code>@RequestBody</code> instead of a <code>Map</code>. (Hint: make a <code>GreetRequest(String name, String lang)</code> record.)</li>
+  </ol>
+
+  <div class="nav">
+    <a href="../../../../../level-01-hello-springboot/src/main/resources/static/index.html"><div class="lab">← Previous</div><div class="ttl">Level 1: Hello Spring Boot</div></a>
+    <a class="next" href="../../../../../level-03-dependency-injection/src/main/resources/static/index.html"><div class="lab">Next →</div><div class="ttl">Level 3: Dependency Injection</div></a>
+  </div>
+</div>
+</body>
+</html>

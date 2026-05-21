@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 7 — Testing</title>
+<style>
+  :root{--green:#6db33f;--green-dark:#4f8a2e;--ink:#1b1f23;--muted:#5b6770;--bg:#f6f8f5;
+        --card:#fff;--border:#e3e8e1;--code-bg:#1b2733;--code-ink:#e6edf3;--key:#7ee787;--str:#a5d6ff;--cmt:#8b949e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  .top{background:linear-gradient(135deg,#2e3a2a,#1b2417);color:#fff;padding:30px 24px}.top .inner{max-width:860px;margin:0 auto}
+  .crumb{color:#bcd0b0;font-size:.85rem;margin-bottom:8px}.crumb a{color:#d6e2cf}
+  .top h1{margin:4px 0 4px;font-size:2rem}.top .lvl{display:inline-block;background:var(--green);color:#fff;font-weight:700;border-radius:8px;padding:3px 10px;font-size:.8rem;margin-bottom:10px}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 22px 60px}
+  h2{margin:36px 0 10px;font-size:1.45rem;border-bottom:2px solid var(--border);padding-bottom:6px}h3{margin:24px 0 6px;font-size:1.12rem}
+  p,li{font-size:1rem}
+  code{background:#eef2ec;padding:2px 6px;border-radius:5px;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.88em}
+  pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:10px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .k{color:var(--key)}.s{color:var(--str)}.c{color:var(--cmt);font-style:italic}
+  .learn{background:#eef5e8;border:1px solid #d6e6c9;border-radius:12px;padding:18px 22px;margin:22px 0}.learn h3{margin-top:0;color:var(--green-dark)}.learn ul{margin:8px 0 0;padding-left:20px}
+  .note{background:#fff7e6;border:1px solid #ffe1a8;border-left:4px solid #f0a500;padding:12px 16px;border-radius:8px;margin:18px 0}
+  .tip{background:#e8f1fb;border:1px solid #c4ddf6;border-left:4px solid #2b7de0;padding:12px 16px;border-radius:8px;margin:18px 0}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:.92rem;background:var(--card);border-radius:8px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}th{background:#eef2ec}tr:last-child td{border-bottom:none}
+  .run{background:#1b2733;color:#e6edf3;border-radius:10px;padding:14px 18px;margin:16px 0;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.85rem}.run .p{color:#7ee787}
+  .nav{display:flex;justify-content:space-between;margin-top:46px;gap:12px;flex-wrap:wrap}
+  .nav a{flex:1;min-width:200px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;transition:border-color .12s,transform .12s}
+  .nav a:hover{border-color:var(--green);transform:translateY(-2px)}.nav .lab{font-size:.78rem;color:var(--muted)}.nav .ttl{font-weight:600}.nav .next{text-align:right}
+  .pill{display:inline-block;background:#eef2ec;border:1px solid var(--border);border-radius:20px;padding:2px 12px;font-size:.8rem;margin:2px 4px 2px 0;color:var(--muted)}
+  .ex li{margin:8px 0}
+  .pyramid{font-family:"SF Mono",Consolas,monospace;white-space:pre;background:#eef5e8;border:1px solid #d6e6c9;border-radius:10px;padding:16px;font-size:.85rem;line-height:1.5;overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="top"><div class="inner">
+  <div class="crumb"><a href="../../../../../index.html">🌱 Course Home</a> / Level 7</div>
+  <div class="lvl">LEVEL 7 OF 10</div>
+  <h1>Testing</h1>
+  <p>Ship with confidence. Four kinds of tests, from microsecond-fast to full end-to-end.</p>
+</div></div>
+
+<div class="wrap">
+  <div class="learn">
+    <h3>🎯 What you'll learn</h3>
+    <ul>
+      <li>The <strong>testing pyramid</strong> and which test to reach for</li>
+      <li>JUnit 5 + AssertJ for readable assertions</li>
+      <li><strong>Unit testing</strong> with Mockito (mock dependencies)</li>
+      <li><strong>Slice tests</strong>: <code>@WebMvcTest</code> (web) and <code>@DataJpaTest</code> (data)</li>
+      <li><strong>Integration tests</strong> with <code>@SpringBootTest</code> + MockMvc</li>
+    </ul>
+  </div>
+  <div class="note"><strong>The lesson lives in <code>src/test/java</code>.</strong> The four test files there
+  are heavily commented — read them alongside this page.</div>
+
+  <h2>1. One dependency, everything included</h2>
+  <p><code>spring-boot-starter-test</code> bundles JUnit 5, Mockito, AssertJ, Hamcrest, JSONPath, and Spring's
+  test support. You almost never add test libraries individually.</p>
+
+  <h2>2. The testing pyramid</h2>
+  <div class="pyramid">        /\        Integration  (@SpringBootTest)   few, slow, whole app
+       /  \
+      /----\      Slice  (@WebMvcTest, @DataJpaTest)  some, medium
+     /      \
+    /--------\    Unit   (plain JUnit + Mockito)      many, microsecond-fast</div>
+  <p>Write <em>lots</em> of fast unit tests, <em>some</em> slice tests, and a <em>few</em> integration tests.</p>
+
+  <h2>3. JUnit 5 + AssertJ basics</h2>
+<pre><code><span class="k">@Test</span>
+<span class="k">void</span> create_savesTaskWithTitle() {
+    Task t = service.create(<span class="s">"Write tests"</span>);
+    assertThat(t.getTitle()).isEqualTo(<span class="s">"Write tests"</span>);   <span class="c">// AssertJ: fluent + readable</span>
+    assertThat(t.isDone()).isFalse();
+}</code></pre>
+  <p>Tests follow <strong>Arrange–Act–Assert</strong>: set up data, do the thing, check the result.</p>
+
+  <h2>4. Unit test with Mockito <span style="font-size:.7em;color:var(--muted)">(TaskServiceTest)</span></h2>
+  <p>Test one class in isolation by faking its dependencies. A <strong>mock</strong> is a stand-in you program:</p>
+<pre><code><span class="k">@ExtendWith</span>(MockitoExtension.class)
+<span class="k">class</span> TaskServiceTest {
+    <span class="k">@Mock</span>        TaskRepository repository;  <span class="c">// a fake</span>
+    <span class="k">@InjectMocks</span> TaskService    service;     <span class="c">// real service, fake injected</span>
+
+    <span class="k">@Test</span> <span class="k">void</span> findById_whenMissing_throwsNotFound() {
+        when(repository.findById(42L)).thenReturn(Optional.empty()); <span class="c">// stub</span>
+        assertThatThrownBy(() -&gt; service.findById(42L))
+            .isInstanceOf(TaskNotFoundException.class);               <span class="c">// expect the throw</span>
+    }
+}</code></pre>
+  <table>
+    <tr><th>Tool</th><th>Does</th></tr>
+    <tr><td><code>when(x).thenReturn(y)</code></td><td>program the mock's answer (stubbing)</td></tr>
+    <tr><td><code>verify(mock).method()</code></td><td>assert the mock was called</td></tr>
+    <tr><td><code>any()</code>, <code>anyString()</code></td><td>argument matchers</td></tr>
+  </table>
+
+  <h2>5. Web slice: <code>@WebMvcTest</code> <span style="font-size:.7em;color:var(--muted)">(TaskControllerTest)</span></h2>
+  <p>Boots <em>only</em> the web layer (no DB). The service is a <code>@MockBean</code>. <code>MockMvc</code> sends
+  fake HTTP requests — no real server, so it's fast:</p>
+<pre><code><span class="k">@WebMvcTest</span>(TaskController.class)
+<span class="k">class</span> TaskControllerTest {
+    <span class="k">@Autowired</span> MockMvc mockMvc;
+    <span class="k">@MockBean</span> TaskService service;
+
+    <span class="k">@Test</span> <span class="k">void</span> getAll_returnsJson() <span class="k">throws</span> Exception {
+        when(service.findAll()).thenReturn(List.of(...));
+        mockMvc.perform(get(<span class="s">"/api/tasks"</span>))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath(<span class="s">"$[0].title"</span>).value(<span class="s">"Read book"</span>));
+    }
+}</code></pre>
+  <p><code>jsonPath</code> reaches into the JSON response to assert on specific fields.</p>
+
+  <h2>6. Data slice: <code>@DataJpaTest</code> <span style="font-size:.7em;color:var(--muted)">(TaskRepositoryTest)</span></h2>
+  <p>Boots only JPA + an embedded H2, so you can test real queries. Each test runs in a transaction that's
+  rolled back afterwards, keeping tests independent:</p>
+<pre><code><span class="k">@DataJpaTest</span>
+<span class="k">class</span> TaskRepositoryTest {
+    <span class="k">@Autowired</span> TaskRepository repository;
+
+    <span class="k">@Test</span> <span class="k">void</span> findByDone_returnsOnlyMatching() {
+        <span class="c">// save a done + an open task, then:</span>
+        assertThat(repository.findByDone(<span class="k">true</span>)).hasSize(1);
+    }
+}</code></pre>
+
+  <h2>7. Integration: <code>@SpringBootTest</code> <span style="font-size:.7em;color:var(--muted)">(TaskIntegrationTest)</span></h2>
+  <p>Loads the WHOLE app — nothing mocked. A request flows through every layer, just like production. Also
+  doubles as the "context loads" smoke test:</p>
+<pre><code><span class="k">@SpringBootTest</span>
+<span class="k">@AutoConfigureMockMvc</span>
+<span class="k">class</span> TaskIntegrationTest {
+    <span class="k">@Autowired</span> MockMvc mockMvc;
+    <span class="c">// POST a task, then GET the list and assert it's there</span>
+}</code></pre>
+
+  <h2>8. Run the tests</h2>
+  <div class="run"><span class="p">$</span> ./mvnw -pl level-07-testing test</div>
+  <p>You'll see all four test classes execute and (hopefully!) pass. Try breaking the service on purpose to
+  watch a test go red — that red is the safety net doing its job.</p>
+
+  <p><span class="pill">JUnit 5</span><span class="pill">AssertJ</span><span class="pill">Mockito</span>
+     <span class="pill">@Mock / @InjectMocks</span><span class="pill">@WebMvcTest</span><span class="pill">@MockBean</span>
+     <span class="pill">MockMvc / jsonPath</span><span class="pill">@DataJpaTest</span><span class="pill">@SpringBootTest</span></p>
+
+  <h2>✏️ Exercises</h2>
+  <ol class="ex">
+    <li>Add a unit test for <code>delete</code> that verifies <code>deleteById</code> is called, and one that expects <code>TaskNotFoundException</code> when the id is missing.</li>
+    <li>Add a <code>@WebMvcTest</code> case for <code>POST /api/tasks/{id}/done</code>.</li>
+    <li>Add a <code>@DataJpaTest</code> case for <code>findByDone(false)</code>.</li>
+    <li>Break <code>markDone</code> (forget to set done=true) and watch which tests fail.</li>
+  </ol>
+
+  <div class="nav">
+    <a href="../../../../../level-06-validation-exceptions/src/main/resources/static/index.html"><div class="lab">← Previous</div><div class="ttl">Level 6: Validation & Errors</div></a>
+    <a class="next" href="../../../../../level-08-security/src/main/resources/static/index.html"><div class="lab">Next →</div><div class="ttl">Level 8: Security</div></a>
+  </div>
+</div>
+</body>
+</html>

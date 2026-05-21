@@ -1,0 +1,28 @@
+# =====================================================================
+# application.yml  —  the BASE configuration, loaded for every profile.
+#
+# YAML is just an indentation-based way to write properties. These two
+# lines are equivalent to "server.port=8084" in a .properties file:
+#   server:
+#     port: 8084
+# =====================================================================
+
+server:
+  port: 8084
+
+spring:
+  application:
+    name: level-04-configuration-profiles
+  profiles:
+    # The profile(s) to use when none is specified on the command line.
+    # Override at runtime, e.g.:  -Dspring-boot.run.profiles=prod
+    active: dev
+
+# ---- OUR custom application settings (bound to AppProperties via prefix "app") ----
+app:
+  name: Configuration Demo
+  description: Base settings shared by all environments
+  max-items: 10            # kebab-case here maps to maxItems in Java
+  feature:
+    welcome-banner: true
+# Note: "environment" is intentionally left out here — each profile sets it.

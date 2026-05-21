@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 4 — Configuration & Profiles</title>
+<style>
+  :root{--green:#6db33f;--green-dark:#4f8a2e;--ink:#1b1f23;--muted:#5b6770;--bg:#f6f8f5;
+        --card:#fff;--border:#e3e8e1;--code-bg:#1b2733;--code-ink:#e6edf3;--key:#7ee787;--str:#a5d6ff;--cmt:#8b949e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  .top{background:linear-gradient(135deg,#2e3a2a,#1b2417);color:#fff;padding:30px 24px}.top .inner{max-width:860px;margin:0 auto}
+  .crumb{color:#bcd0b0;font-size:.85rem;margin-bottom:8px}.crumb a{color:#d6e2cf}
+  .top h1{margin:4px 0 4px;font-size:2rem}.top .lvl{display:inline-block;background:var(--green);color:#fff;font-weight:700;border-radius:8px;padding:3px 10px;font-size:.8rem;margin-bottom:10px}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 22px 60px}
+  h2{margin:36px 0 10px;font-size:1.45rem;border-bottom:2px solid var(--border);padding-bottom:6px}h3{margin:24px 0 6px;font-size:1.12rem}
+  p,li{font-size:1rem}
+  code{background:#eef2ec;padding:2px 6px;border-radius:5px;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.88em}
+  pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:10px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .k{color:var(--key)}.s{color:var(--str)}.c{color:var(--cmt);font-style:italic}
+  .learn{background:#eef5e8;border:1px solid #d6e6c9;border-radius:12px;padding:18px 22px;margin:22px 0}.learn h3{margin-top:0;color:var(--green-dark)}.learn ul{margin:8px 0 0;padding-left:20px}
+  .note{background:#fff7e6;border:1px solid #ffe1a8;border-left:4px solid #f0a500;padding:12px 16px;border-radius:8px;margin:18px 0}
+  .tip{background:#e8f1fb;border:1px solid #c4ddf6;border-left:4px solid #2b7de0;padding:12px 16px;border-radius:8px;margin:18px 0}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:.92rem;background:var(--card);border-radius:8px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}th{background:#eef2ec}tr:last-child td{border-bottom:none}
+  .run{background:#1b2733;color:#e6edf3;border-radius:10px;padding:14px 18px;margin:16px 0;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.85rem}.run .p{color:#7ee787}
+  .nav{display:flex;justify-content:space-between;margin-top:46px;gap:12px;flex-wrap:wrap}
+  .nav a{flex:1;min-width:200px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;transition:border-color .12s,transform .12s}
+  .nav a:hover{border-color:var(--green);transform:translateY(-2px)}.nav .lab{font-size:.78rem;color:var(--muted)}.nav .ttl{font-weight:600}.nav .next{text-align:right}
+  .pill{display:inline-block;background:#eef2ec;border:1px solid var(--border);border-radius:20px;padding:2px 12px;font-size:.8rem;margin:2px 4px 2px 0;color:var(--muted)}
+  .ex li{margin:8px 0}
+</style>
+</head>
+<body>
+<div class="top"><div class="inner">
+  <div class="crumb"><a href="../../../../../index.html">🌱 Course Home</a> / Level 4</div>
+  <div class="lvl">LEVEL 4 OF 10</div>
+  <h1>Configuration &amp; Profiles</h1>
+  <p>Keep settings out of code, and make one build behave differently in dev vs prod.</p>
+</div></div>
+
+<div class="wrap">
+  <div class="learn">
+    <h3>🎯 What you'll learn</h3>
+    <ul>
+      <li>Why configuration belongs outside your code</li>
+      <li><code>application.yml</code> / <code>.properties</code> and the difference between them</li>
+      <li>Reading config three ways: <code>@ConfigurationProperties</code>, <code>@Value</code>, <code>Environment</code></li>
+      <li><strong>Profiles</strong> (dev/test/prod): per-environment config and <code>@Profile</code> beans</li>
+      <li>How Spring decides which value wins (the property order)</li>
+    </ul>
+  </div>
+
+  <h2>1. Why externalise config?</h2>
+  <p>Things like ports, database URLs, limits, and feature flags change between environments and over
+  time. If they're hard-coded, you must edit and rebuild to change them. Spring Boot reads configuration
+  from outside the compiled code — so the <em>same</em> jar runs unchanged on your laptop and in production,
+  just with different settings.</p>
+
+  <h2>2. application.yml vs application.properties</h2>
+  <p>Two formats for the same thing. YAML nests with indentation and is easier to read for grouped settings:</p>
+<pre><code><span class="c"># application.yml</span>
+server:
+  port: 8084
+app:
+  name: Configuration Demo
+  max-items: 10</code></pre>
+<pre><code><span class="c"># the equivalent application.properties</span>
+server.port=8084
+app.name=Configuration Demo
+app.max-items=10</code></pre>
+  <div class="note"><strong>Naming:</strong> <code>max-items</code> (kebab-case) in YAML binds to
+  <code>maxItems</code> (camelCase) in Java. This "relaxed binding" is built in.</div>
+
+  <h2>3. Reading config — three ways</h2>
+
+  <h3>① <code>@ConfigurationProperties</code> — the preferred way</h3>
+  <p>Bind a whole group of keys onto a typed object. Grouped, validated, IDE-autocompleted:</p>
+<pre><code><span class="k">@ConfigurationProperties</span>(prefix = <span class="s">"app"</span>)
+<span class="k">public class</span> AppProperties {
+    <span class="k">private</span> String name;        <span class="c">// &lt;- app.name</span>
+    <span class="k">private int</span> maxItems;        <span class="c">// &lt;- app.max-items</span>
+    <span class="c">// getters + setters ...</span>
+}</code></pre>
+  <p>Register it once (on the main class): <code>@EnableConfigurationProperties(AppProperties.class)</code>.</p>
+
+  <h3>② <code>@Value</code> — one property at a time</h3>
+<pre><code><span class="k">@Value</span>(<span class="s">"${app.name:Unknown}"</span>)   <span class="c">// ":Unknown" is the default if missing</span>
+<span class="k">private</span> String appName;</code></pre>
+  <p>Handy for a single value, but it gets messy if you need many. Prefer <code>@ConfigurationProperties</code> for groups.</p>
+
+  <h3>③ <code>Environment</code> — programmatic access</h3>
+<pre><code>environment.getProperty(<span class="s">"app.name"</span>);
+environment.getActiveProfiles();   <span class="c">// which profiles are on right now</span></code></pre>
+
+  <h2>4. Profiles: one app, many environments</h2>
+  <p>A <strong>profile</strong> is a named set of config. Boot loads <code>application.yml</code> first, then
+  layers a profile-specific file on top:</p>
+  <table>
+    <tr><th>File</th><th>Loaded when…</th></tr>
+    <tr><td><code>application.yml</code></td><td>always (base settings)</td></tr>
+    <tr><td><code>application-dev.yml</code></td><td>the <code>dev</code> profile is active</td></tr>
+    <tr><td><code>application-prod.yml</code></td><td>the <code>prod</code> profile is active</td></tr>
+  </table>
+  <p>Choose the active profile in <code>application.yml</code> (<code>spring.profiles.active: dev</code>) or
+  override it at runtime — command line and environment variables win over the file.</p>
+
+  <h3><code>@Profile</code> — environment-specific beans</h3>
+  <p>You can even create entirely different beans per profile. This app picks a different
+  <code>DataSourceInfo</code> depending on the profile:</p>
+<pre><code><span class="k">@Component @Profile</span>(<span class="s">"dev"</span>)   <span class="k">class</span> DevDataSourceInfo  <span class="k">implements</span> DataSourceInfo { ... }
+<span class="k">@Component @Profile</span>(<span class="s">"prod"</span>)  <span class="k">class</span> ProdDataSourceInfo <span class="k">implements</span> DataSourceInfo { ... }</code></pre>
+
+  <h2>5. Who wins? The property order (high → low)</h2>
+  <ol>
+    <li>Command-line args (<code>--app.name=...</code>)</li>
+    <li>Environment variables / OS (<code>APP_NAME=...</code>)</li>
+    <li>Profile-specific file (<code>application-prod.yml</code>)</li>
+    <li>Base file (<code>application.yml</code>)</li>
+    <li>Defaults in <code>@Value("${x:default}")</code></li>
+  </ol>
+  <div class="tip">This ordering is why you can ship one jar and tweak it in production via environment
+  variables without touching the file — perfect for Docker/Kubernetes.</div>
+
+  <h2>6. Run it — see the profile change the output</h2>
+  <div class="run"><span class="p"># default (dev) profile</span>
+<span class="p">$</span> ./mvnw -pl level-04-configuration-profiles spring-boot:run
+  <br><br><span class="p"># prod profile — note the different values returned</span>
+<span class="p">$</span> ./mvnw -pl level-04-configuration-profiles spring-boot:run -Dspring-boot.run.profiles=prod</div>
+  <p>Then open <code>http://localhost:8084/api/config</code> and compare the JSON between the two runs —
+  <code>environment</code>, <code>maxItems</code>, <code>welcomeBanner</code>, and <code>dataSource</code> all change.</p>
+
+  <p><span class="pill">application.yml</span><span class="pill">@ConfigurationProperties</span><span class="pill">@Value</span>
+     <span class="pill">Environment</span><span class="pill">profiles</span><span class="pill">@Profile</span>
+     <span class="pill">@EnableConfigurationProperties</span><span class="pill">relaxed binding</span><span class="pill">property order</span></p>
+
+  <h2>✏️ Exercises</h2>
+  <ol class="ex">
+    <li>Add a new property <code>app.support-email</code> and surface it in <code>/api/config</code>.</li>
+    <li>Create an <code>application-test.yml</code> with its own values and run with <code>...run.profiles=test</code>.</li>
+    <li>Override <code>app.name</code> at the command line: add <code>-Dspring-boot.run.arguments=--app.name=Overridden</code> and watch it win.</li>
+    <li>Add a <code>@Profile("test")</code> implementation of <code>DataSourceInfo</code>; run under the test profile.</li>
+  </ol>
+
+  <div class="nav">
+    <a href="../../../../../level-03-dependency-injection/src/main/resources/static/index.html"><div class="lab">← Previous</div><div class="ttl">Level 3: Dependency Injection</div></a>
+    <a class="next" href="../../../../../level-05-data-jpa/src/main/resources/static/index.html"><div class="lab">Next →</div><div class="ttl">Level 5: Data with JPA</div></a>
+  </div>
+</div>
+</body>
+</html>

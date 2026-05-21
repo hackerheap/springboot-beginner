@@ -1,0 +1,15 @@
+# =====================================================================
+# application-prod.yml  —  loaded ONLY when the "prod" profile is active.
+# Activate it with:  -Dspring-boot.run.profiles=prod
+# =====================================================================
+
+app:
+  environment: production
+  description: Production settings (locked down, higher limits)
+  max-items: 100
+  feature:
+    welcome-banner: false
+
+logging:
+  level:
+    com.learn.springboot.level04: INFO

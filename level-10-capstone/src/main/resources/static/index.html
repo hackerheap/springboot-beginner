@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 10 — Capstone</title>
+<style>
+  :root{--green:#6db33f;--green-dark:#4f8a2e;--ink:#1b1f23;--muted:#5b6770;--bg:#f6f8f5;
+        --card:#fff;--border:#e3e8e1;--code-bg:#1b2733;--code-ink:#e6edf3;--key:#7ee787;--str:#a5d6ff;--cmt:#8b949e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  .top{background:linear-gradient(135deg,#24341d,#10180b);color:#fff;padding:34px 24px}.top .inner{max-width:860px;margin:0 auto}
+  .crumb{color:#bcd0b0;font-size:.85rem;margin-bottom:8px}.crumb a{color:#d6e2cf}
+  .top h1{margin:4px 0 4px;font-size:2.1rem}.top .lvl{display:inline-block;background:var(--green);color:#fff;font-weight:700;border-radius:8px;padding:3px 10px;font-size:.8rem;margin-bottom:10px}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 22px 60px}
+  h2{margin:36px 0 10px;font-size:1.45rem;border-bottom:2px solid var(--border);padding-bottom:6px}h3{margin:24px 0 6px;font-size:1.12rem}
+  p,li{font-size:1rem}
+  code{background:#eef2ec;padding:2px 6px;border-radius:5px;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.88em}
+  pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:10px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .k{color:var(--key)}.s{color:var(--str)}.c{color:var(--cmt);font-style:italic}
+  .learn{background:#eef5e8;border:1px solid #d6e6c9;border-radius:12px;padding:18px 22px;margin:22px 0}.learn h3{margin-top:0;color:var(--green-dark)}.learn ul{margin:8px 0 0;padding-left:20px}
+  .note{background:#fff7e6;border:1px solid #ffe1a8;border-left:4px solid #f0a500;padding:12px 16px;border-radius:8px;margin:18px 0}
+  .tip{background:#e8f1fb;border:1px solid #c4ddf6;border-left:4px solid #2b7de0;padding:12px 16px;border-radius:8px;margin:18px 0}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:.92rem;background:var(--card);border-radius:8px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}th{background:#eef2ec}tr:last-child td{border-bottom:none}
+  .run{background:#1b2733;color:#e6edf3;border-radius:10px;padding:14px 18px;margin:16px 0;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.85rem}.run .p{color:#7ee787}
+  .nav{display:flex;justify-content:space-between;margin-top:46px;gap:12px;flex-wrap:wrap}
+  .nav a{flex:1;min-width:200px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;transition:border-color .12s,transform .12s}
+  .nav a:hover{border-color:var(--green);transform:translateY(-2px)}.nav .lab{font-size:.78rem;color:var(--muted)}.nav .ttl{font-weight:600}.nav .next{text-align:right}
+  .pill{display:inline-block;background:#eef2ec;border:1px solid var(--border);border-radius:20px;padding:2px 12px;font-size:.8rem;margin:2px 4px 2px 0;color:var(--muted)}
+  .ex li{margin:8px 0}
+  .arch{font-family:"SF Mono",Consolas,monospace;white-space:pre;background:#eef5e8;border:1px solid #d6e6c9;border-radius:10px;padding:16px;font-size:.84rem;line-height:1.5;overflow-x:auto}
+  .done{background:#eef5e8;border:1px solid #d6e6c9;border-radius:12px;padding:18px 22px;margin:26px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="top"><div class="inner">
+  <div class="crumb"><a href="../../../../../index.html">🌱 Course Home</a> / Level 10</div>
+  <div class="lvl">LEVEL 10 OF 10 · CAPSTONE</div>
+  <h1>Capstone: Putting It All Together</h1>
+  <p>One real, layered application that uses everything from Levels 1–9 — plus relationships & pagination.</p>
+</div></div>
+
+<div class="wrap">
+  <div class="learn">
+    <h3>🎯 What you'll learn (and consolidate)</h3>
+    <ul>
+      <li><strong>Entity relationships</strong>: <code>@OneToMany</code> / <code>@ManyToOne</code> (Author ↔ Book)</li>
+      <li><strong>Pagination &amp; sorting</strong> with <code>Pageable</code> and <code>Page</code></li>
+      <li>A clean <strong>layered architecture</strong> end to end</li>
+      <li>How DTOs, validation, exception handling, transactions, OpenAPI & Actuator all fit together</li>
+    </ul>
+  </div>
+
+  <h2>1. The domain: a tiny bookstore</h2>
+  <p>An <strong>Author</strong> has many <strong>Books</strong>; each Book belongs to one Author. This is the
+  classic one-to-many relationship that shows up everywhere.</p>
+<pre><code><span class="c">// Author — the "one" side</span>
+<span class="k">@OneToMany</span>(mappedBy = <span class="s">"author"</span>, cascade = CascadeType.ALL, orphanRemoval = <span class="k">true</span>)
+<span class="k">private</span> List&lt;Book&gt; books = <span class="k">new</span> ArrayList&lt;&gt;();
+
+<span class="c">// Book — the "many" / owning side (holds the foreign key)</span>
+<span class="k">@ManyToOne</span>(fetch = FetchType.LAZY)
+<span class="k">@JoinColumn</span>(name = <span class="s">"author_id"</span>)
+<span class="k">private</span> Author author;</code></pre>
+  <table>
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td><code>mappedBy</code></td><td>"the other side owns the FK" — no extra join table</td></tr>
+    <tr><td><code>cascade = ALL</code></td><td>saving/deleting the Author cascades to its Books</td></tr>
+    <tr><td><code>orphanRemoval</code></td><td>removing a Book from the list deletes it</td></tr>
+    <tr><td><code>fetch = LAZY</code></td><td>don't load the Author until it's actually used</td></tr>
+  </table>
+  <div class="note"><strong>Why DTOs really pay off here:</strong> we never serialize entities, so we sidestep
+  lazy-loading errors and infinite Author↔Book recursion. <code>BookResponse</code> exposes just
+  <code>authorId</code> + <code>authorName</code> — exactly what the client needs.</div>
+
+  <h2>2. The architecture (every layer you've learned)</h2>
+  <div class="arch">HTTP request
+   │
+   ▼
+[ web ]        Controllers + @ControllerAdvice  →  validate input (@Valid), shape output (DTOs)
+   │           AuthorController, BookController, GlobalExceptionHandler
+   ▼
+[ service ]    Business logic + @Transactional   →  map DTO↔entity, enforce rules
+   │           AuthorService, BookService
+   ▼
+[ repository ] Spring Data JPA                    →  talk to the DB, pagination
+   │           AuthorRepository, BookRepository
+   ▼
+[ database ]   H2 (Author 1—* Book)</div>
+
+  <h2>3. Pagination &amp; sorting — for free</h2>
+  <p>Add a <code>Pageable</code> parameter and Spring reads <code>page</code>, <code>size</code> and
+  <code>sort</code> from the query string automatically:</p>
+<pre><code><span class="k">@GetMapping</span>
+<span class="k">public</span> PagedResponse&lt;BookResponse&gt; all(<span class="k">@PageableDefault</span>(size = 10) Pageable pageable) {
+    <span class="k">return</span> bookService.findAll(pageable);
+}</code></pre>
+  <p>The repository returns a <code>Page</code> (rows + total count + metadata); we map it to our own
+  <code>PagedResponse</code> for a stable JSON contract:</p>
+<pre><code>GET /api/books?page=0&amp;size=5&amp;sort=price,desc
+{
+  <span class="s">"content"</span>: [ ... 5 books ... ],
+  <span class="s">"page"</span>: 0, <span class="s">"size"</span>: 5,
+  <span class="s">"totalElements"</span>: 6, <span class="s">"totalPages"</span>: 2, <span class="s">"last"</span>: false
+}</code></pre>
+
+  <h2>4. Transactions where they belong</h2>
+  <p>Services are <code>@Transactional</code> so a method runs in one DB transaction (all-or-nothing), and the
+  session stays open long enough to map lazy associations to DTOs. We also set
+  <code>spring.jpa.open-in-view: false</code> — a best practice that keeps DB access inside the service layer
+  rather than leaking into view rendering.</p>
+
+  <h2>5. Run it &amp; explore the whole thing</h2>
+  <div class="run"><span class="p">$</span> ./mvnw -pl level-10-capstone spring-boot:run</div>
+  <div class="run">
+    http://localhost:8090/swagger-ui.html          <span class="c">explore & call every endpoint</span><br>
+    http://localhost:8090/api/authors<br>
+    http://localhost:8090/api/authors/1/books<br>
+    http://localhost:8090/api/books?page=0&amp;size=5&amp;sort=title,asc<br>
+    http://localhost:8090/actuator/health<br>
+    http://localhost:8090/h2-console                <span class="c">JDBC: jdbc:h2:mem:bookstore</span><br><br>
+    <span class="p"># create a book under author 1</span><br>
+    curl -X POST localhost:8090/api/books -H "Content-Type: application/json" \<br>
+    &nbsp;&nbsp;-d "{\"title\":\"New Book\",\"price\":9.99,\"authorId\":1}"
+  </div>
+
+  <h2>6. Run the tests</h2>
+  <div class="run"><span class="p">$</span> ./mvnw -pl level-10-capstone test</div>
+  <p>The integration test exercises relationships, pagination, validation (400) and not-found (404) through
+  real HTTP — the patterns from Level 7 applied to a full app.</p>
+
+  <h2>7. Where to go next (to push past 7/10)</h2>
+  <ul>
+    <li><strong>Database migrations</strong>: Flyway or Liquibase instead of <code>ddl-auto</code>.</li>
+    <li><strong>Security</strong>: protect the write endpoints with roles (Level 8) and add JWT.</li>
+    <li><strong>Containerise</strong>: <code>./mvnw spring-boot:build-image</code> → a Docker image; deploy it.</li>
+    <li><strong>Real database</strong>: swap H2 for PostgreSQL via a profile (Level 4).</li>
+    <li><strong>Observability</strong>: ship metrics to Prometheus/Grafana; add structured JSON logging.</li>
+    <li><strong>More relationships</strong>: many-to-many (Book ↔ Tag), DTO mapping with MapStruct.</li>
+  </ul>
+
+  <div class="done">
+    <h3 style="margin:.2em 0">🎓 You finished the course!</h3>
+    <p style="margin:.4em 0">You can now design, build, validate, secure, test, document and operate a real
+    Spring Boot REST application. That's a solid <strong>~7/10</strong>. The rest is reps — keep building.</p>
+  </div>
+
+  <p><span class="pill">@OneToMany / @ManyToOne</span><span class="pill">cascade / fetch</span>
+     <span class="pill">Pageable / Page</span><span class="pill">@Transactional</span><span class="pill">DTO mapping</span>
+     <span class="pill">layered architecture</span><span class="pill">OpenAPI</span><span class="pill">Actuator</span></p>
+
+  <h2>✏️ Exercises</h2>
+  <ol class="ex">
+    <li>Add a <code>genre</code> field to <code>Book</code> and a derived query + endpoint to filter by it (paginated).</li>
+    <li>Add a many-to-many <code>Tag</code> entity (Book ↔ Tag) and expose tags in <code>BookResponse</code>.</li>
+    <li>Protect <code>POST/PUT/DELETE</code> with Spring Security (admins only) — reuse Level 8.</li>
+    <li>Replace <code>ddl-auto</code> with Flyway: add one migration that creates the schema and seeds data.</li>
+  </ol>
+
+  <div class="nav">
+    <a href="../../../../../level-09-production-ready/src/main/resources/static/index.html"><div class="lab">← Previous</div><div class="ttl">Level 9: Production-Ready</div></a>
+    <a class="next" href="../../../../../index.html"><div class="lab">Done →</div><div class="ttl">🌱 Course Home</div></a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- =========================================================
+         PARENT POM for the "Spring Boot 1 to 10" learning course.
+
+         This is an "aggregator" (packaging=pom) project. It does
+         two jobs:
+           1. It lists every level as a <module> so one build
+              command compiles them all (the "reactor" build).
+           2. It inherits from spring-boot-starter-parent, which
+              hands every child module sensible defaults and a
+              curated list of dependency versions, so the children
+              rarely need to specify a <version> themselves.
+         ========================================================= -->
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/> <!-- look the parent up from Maven Central -->
+    </parent>
+
+    <groupId>com.learn.springboot</groupId>
+    <artifactId>springboot-course</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+
+    <name>Spring Boot Course (Levels 1-10)</name>
+    <description>A hands-on, level-by-level course that takes a complete beginner to roughly a 7/10 Spring Boot developer.</description>
+
+    <properties>
+        <java.version>17</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <springdoc.version>2.6.0</springdoc.version>
+    </properties>
+
+    <!-- Every level (child module) lives in one of these folders. -->
+    <modules>
+        <module>level-01-hello-springboot</module>
+        <module>level-02-rest-controllers</module>
+        <module>level-03-dependency-injection</module>
+        <module>level-04-configuration-profiles</module>
+        <module>level-05-data-jpa</module>
+        <module>level-06-validation-exceptions</module>
+        <module>level-07-testing</module>
+        <module>level-08-security</module>
+        <module>level-09-production-ready</module>
+        <module>level-10-capstone</module>
+    </modules>
+
+    <!-- Versions for libraries NOT managed by Spring Boot's parent.
+         Declaring them here means each child can depend on them
+         without repeating the version number. -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+</project>

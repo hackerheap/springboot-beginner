@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- This module's parent is the course root pom. By inheriting from it
+         (which inherits from spring-boot-starter-parent) we get Java 17,
+         UTF-8, and managed dependency versions for free. -->
+    <parent>
+        <groupId>com.learn.springboot</groupId>
+        <artifactId>springboot-course</artifactId>
+        <version>1.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>level-01-hello-springboot</artifactId>
+    <name>Level 01 - Hello Spring Boot</name>
+    <description>Your very first Spring Boot app: a console application.</description>
+
+    <dependencies>
+        <!-- spring-boot-starter is the *core* starter: it pulls in the Spring
+             container, auto-configuration, logging and YAML support, but NO web
+             server. This level is a plain console program. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- Optional but always useful: lets you write @SpringBootTest tests. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- This plugin makes `mvn spring-boot:run` work and can build a
+                 single runnable "fat" jar with `mvn package`. -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 1 — Hello Spring Boot</title>
+<style>
+  :root{--green:#6db33f;--green-dark:#4f8a2e;--ink:#1b1f23;--muted:#5b6770;--bg:#f6f8f5;
+        --card:#fff;--border:#e3e8e1;--code-bg:#1b2733;--code-ink:#e6edf3;--key:#7ee787;--str:#a5d6ff;--cmt:#8b949e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  .top{background:linear-gradient(135deg,#2e3a2a,#1b2417);color:#fff;padding:30px 24px}
+  .top .inner{max-width:860px;margin:0 auto}
+  .crumb{color:#bcd0b0;font-size:.85rem;margin-bottom:8px}
+  .crumb a{color:#d6e2cf}
+  .top h1{margin:4px 0 4px;font-size:2rem}
+  .top .lvl{display:inline-block;background:var(--green);color:#fff;font-weight:700;border-radius:8px;padding:3px 10px;font-size:.8rem;margin-bottom:10px}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 22px 60px}
+  h2{margin:36px 0 10px;font-size:1.45rem;border-bottom:2px solid var(--border);padding-bottom:6px}
+  h3{margin:24px 0 6px;font-size:1.12rem}
+  p,li{font-size:1rem}
+  code{background:#eef2ec;padding:2px 6px;border-radius:5px;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.88em}
+  pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:10px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .k{color:var(--key)}.s{color:var(--str)}.c{color:var(--cmt);font-style:italic}
+  .learn{background:#eef5e8;border:1px solid #d6e6c9;border-radius:12px;padding:18px 22px;margin:22px 0}
+  .learn h3{margin-top:0;color:var(--green-dark)}
+  .learn ul{margin:8px 0 0;padding-left:20px}
+  .note{background:#fff7e6;border:1px solid #ffe1a8;border-left:4px solid #f0a500;padding:12px 16px;border-radius:8px;margin:18px 0}
+  .tip{background:#e8f1fb;border:1px solid #c4ddf6;border-left:4px solid #2b7de0;padding:12px 16px;border-radius:8px;margin:18px 0}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:.92rem;background:var(--card);border-radius:8px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}
+  th{background:#eef2ec}
+  tr:last-child td{border-bottom:none}
+  .run{background:#1b2733;color:#e6edf3;border-radius:10px;padding:14px 18px;margin:16px 0;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.85rem}
+  .run .p{color:#7ee787}
+  .nav{display:flex;justify-content:space-between;margin-top:46px;gap:12px;flex-wrap:wrap}
+  .nav a{flex:1;min-width:200px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;transition:border-color .12s,transform .12s}
+  .nav a:hover{border-color:var(--green);transform:translateY(-2px)}
+  .nav .lab{font-size:.78rem;color:var(--muted)}
+  .nav .ttl{font-weight:600}
+  .nav .next{text-align:right}
+  .ex{counter-reset:ex}
+  .ex li{margin:8px 0}
+  .pill{display:inline-block;background:#eef2ec;border:1px solid var(--border);border-radius:20px;padding:2px 12px;font-size:.8rem;margin:2px 4px 2px 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="top"><div class="inner">
+  <div class="crumb"><a href="../../../../../index.html">🌱 Course Home</a> / Level 1</div>
+  <div class="lvl">LEVEL 1 OF 10</div>
+  <h1>Hello Spring Boot</h1>
+  <p>What Spring Boot actually is, and the smallest possible app that proves it works.</p>
+</div></div>
+
+<div class="wrap">
+
+  <div class="learn">
+    <h3>🎯 What you'll learn</h3>
+    <ul>
+      <li>What "Spring" and "Spring Boot" are, and why they exist</li>
+      <li>What a <em>starter</em> is and how Maven pulls in dependencies</li>
+      <li>The role of <code>@SpringBootApplication</code> and <code>SpringApplication.run()</code></li>
+      <li>The <strong>IoC container</strong> and your first <strong>bean</strong></li>
+      <li>How to run a Spring Boot app from the command line</li>
+    </ul>
+  </div>
+
+  <h2>1. So... what is Spring Boot?</h2>
+  <p><strong>Spring</strong> is a huge, popular Java framework for building applications — especially
+  web apps and APIs. It's powerful, but historically it needed a <em>lot</em> of XML configuration
+  and boilerplate before you could write a single useful line.</p>
+  <p><strong>Spring Boot</strong> sits on top of Spring and removes that pain. Its philosophy is
+  <em>"convention over configuration"</em>: it makes sensible default choices for you, so you can
+  go from zero to a running app in minutes. Three things make it feel magical:</p>
+  <ul>
+    <li><strong>Starters</strong> — one dependency that bundles everything you need for a feature.</li>
+    <li><strong>Auto-configuration</strong> — Boot looks at what's on your classpath and configures it.</li>
+    <li><strong>Embedded server</strong> — your app <em>contains</em> its web server (from Level 2 on),
+        so you just run a normal Java program.</li>
+  </ul>
+
+  <h2>2. The project's anatomy</h2>
+  <p>A Spring Boot project is a normal Maven project. The two files that matter most right now:</p>
+  <h3>pom.xml — the build file</h3>
+  <p>This declares what libraries (dependencies) your project uses. For Level 1 we only need the
+  <strong>core starter</strong>:</p>
+<pre><code><span class="c">&lt;!-- core Spring Boot: container + auto-config + logging, but NO web server --&gt;</span>
+&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+  <p>Notice there's <strong>no version number</strong> — the parent POM (<code>spring-boot-starter-parent</code>)
+  already knows the right version. That's one of Boot's quality-of-life features.</p>
+
+  <h3>The main class</h3>
+<pre><code><span class="k">@SpringBootApplication</span>
+<span class="k">public class</span> HelloSpringBootApplication {
+    <span class="k">public static void</span> main(String[] args) {
+        SpringApplication.run(HelloSpringBootApplication.class, args);
+    }
+}</code></pre>
+
+  <h2>3. Decoding <code>@SpringBootApplication</code></h2>
+  <p>This one annotation is actually three annotations bundled together:</p>
+  <table>
+    <tr><th>It includes…</th><th>Which means…</th></tr>
+    <tr><td><code>@SpringBootConfiguration</code></td><td>"This class can define beans / configuration."</td></tr>
+    <tr><td><code>@EnableAutoConfiguration</code></td><td>"Look at the classpath and auto-configure everything you can."</td></tr>
+    <tr><td><code>@ComponentScan</code></td><td>"Scan this package (and sub-packages) for my classes like <code>@Component</code>, <code>@Service</code>, <code>@RestController</code>…"</td></tr>
+  </table>
+  <div class="note"><strong>Important convention:</strong> because of component scanning, keep your main
+  class in a <em>top-level package</em> (e.g. <code>com.learn.springboot.level01</code>) and put
+  everything else in sub-packages. Otherwise Spring won't find your classes.</div>
+
+  <h2>4. <code>SpringApplication.run()</code> and the IoC container</h2>
+  <p>That one line does a <em>lot</em>. It creates the <strong>application context</strong> — Spring's
+  "container". Think of the container as a smart box of objects:</p>
+  <ul>
+    <li>It scans your code, finds your classes, and <strong>creates the objects</strong> (called <strong>beans</strong>).</li>
+    <li>It figures out which beans depend on which, and <strong>wires them together</strong>.</li>
+    <li>It hands the right bean to whoever needs it.</li>
+  </ul>
+  <p>This is <strong>Inversion of Control (IoC)</strong>: you stop calling <code>new</code> yourself and
+  let the framework own object creation. In Level 1 we have one bean we wrote — the <code>Greeter</code>:</p>
+<pre><code><span class="k">@Component</span>                          <span class="c">// "Spring, create and manage one of these"</span>
+<span class="k">public class</span> Greeter {
+    <span class="k">public</span> String greet(String name) {
+        <span class="k">return</span> <span class="s">"Hello, "</span> + name + <span class="s">"!"</span>;
+    }
+}</code></pre>
+  <p>And here's the payoff. Our <code>CommandLineRunner</code> simply <em>asks</em> for a Greeter, and
+  Spring injects it — no <code>new Greeter()</code> anywhere:</p>
+<pre><code><span class="k">@Bean</span>
+CommandLineRunner runner(Greeter greeter) {   <span class="c">// Spring passes the Greeter in</span>
+    <span class="k">return</span> args -&gt; System.out.println(greeter.greet(<span class="s">"learner"</span>));
+}</code></pre>
+  <p><code>CommandLineRunner</code> is special: Spring runs every such bean once, right after startup.
+  It's the natural place to "do something" in a non-web app.</p>
+
+  <h2>5. Run it</h2>
+  <p>From the <strong>repository root</strong>:</p>
+  <div class="run"><span class="p">$</span> ./mvnw -pl level-01-hello-springboot spring-boot:run
+    <br><span style="color:#8b949e">(Windows: .\mvnw.cmd -pl level-01-hello-springboot spring-boot:run)</span></div>
+  <p>You should see the Spring banner, some startup logs, and then:</p>
+  <div class="run">  Hello, Spring Boot learner!<br>  You just ran your first Spring Boot app. 🎉</div>
+  <p>The app prints and exits — that's correct for a console app. A web server (which keeps running)
+  shows up in Level 2.</p>
+
+  <div class="tip"><strong>What were all those logs?</strong> That's Spring Boot telling you what it
+  auto-configured. Reading startup logs is a real skill — they reveal exactly what Boot decided to set up.</div>
+
+  <h2>6. Key terms recap</h2>
+  <p>
+    <span class="pill">Spring</span><span class="pill">Spring Boot</span><span class="pill">starter</span>
+    <span class="pill">auto-configuration</span><span class="pill">application context</span>
+    <span class="pill">IoC container</span><span class="pill">bean</span><span class="pill">component scan</span>
+    <span class="pill">@SpringBootApplication</span><span class="pill">CommandLineRunner</span>
+  </p>
+
+  <h2>✏️ Exercises</h2>
+  <ol class="ex">
+    <li>Change the greeting message in <code>Greeter.greet()</code>, rerun, and watch it update.</li>
+    <li>Add a second method to <code>Greeter</code>, e.g. <code>farewell(String)</code>, and print it from the runner.</li>
+    <li>Add a new <code>@Component</code> class (e.g. <code>Clock</code> with a <code>now()</code> method) and inject it into the runner alongside <code>Greeter</code>. Notice you only had to <em>ask</em> for it.</li>
+    <li>Delete <code>@Component</code> from <code>Greeter</code> and rerun. Read the error — it's Spring saying "I have no Greeter bean to inject." That error message is your friend.</li>
+  </ol>
+
+  <div class="nav">
+    <a href="../../../../../index.html"><div class="lab">← Back</div><div class="ttl">Course Home</div></a>
+    <a class="next" href="../../../../../level-02-rest-controllers/src/main/resources/static/index.html"><div class="lab">Next →</div><div class="ttl">Level 2: REST Controllers</div></a>
+  </div>
+</div>
+</body>
+</html>

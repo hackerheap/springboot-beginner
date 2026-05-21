@@ -1,0 +1,37 @@
+# Capstone configuration (YAML, as introduced in Level 4).
+server:
+  port: 8090
+
+spring:
+  application:
+    name: level-10-capstone
+  datasource:
+    url: jdbc:h2:mem:bookstore
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false   # best practice: keep transactions in the service layer
+
+# Actuator + OpenAPI (from Level 9)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

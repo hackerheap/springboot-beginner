@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 5 — Data with Spring Data JPA</title>
+<style>
+  :root{--green:#6db33f;--green-dark:#4f8a2e;--ink:#1b1f23;--muted:#5b6770;--bg:#f6f8f5;
+        --card:#fff;--border:#e3e8e1;--code-bg:#1b2733;--code-ink:#e6edf3;--key:#7ee787;--str:#a5d6ff;--cmt:#8b949e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  .top{background:linear-gradient(135deg,#2e3a2a,#1b2417);color:#fff;padding:30px 24px}.top .inner{max-width:860px;margin:0 auto}
+  .crumb{color:#bcd0b0;font-size:.85rem;margin-bottom:8px}.crumb a{color:#d6e2cf}
+  .top h1{margin:4px 0 4px;font-size:2rem}.top .lvl{display:inline-block;background:var(--green);color:#fff;font-weight:700;border-radius:8px;padding:3px 10px;font-size:.8rem;margin-bottom:10px}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 22px 60px}
+  h2{margin:36px 0 10px;font-size:1.45rem;border-bottom:2px solid var(--border);padding-bottom:6px}h3{margin:24px 0 6px;font-size:1.12rem}
+  p,li{font-size:1rem}
+  code{background:#eef2ec;padding:2px 6px;border-radius:5px;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.88em}
+  pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:10px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .k{color:var(--key)}.s{color:var(--str)}.c{color:var(--cmt);font-style:italic}
+  .learn{background:#eef5e8;border:1px solid #d6e6c9;border-radius:12px;padding:18px 22px;margin:22px 0}.learn h3{margin-top:0;color:var(--green-dark)}.learn ul{margin:8px 0 0;padding-left:20px}
+  .note{background:#fff7e6;border:1px solid #ffe1a8;border-left:4px solid #f0a500;padding:12px 16px;border-radius:8px;margin:18px 0}
+  .tip{background:#e8f1fb;border:1px solid #c4ddf6;border-left:4px solid #2b7de0;padding:12px 16px;border-radius:8px;margin:18px 0}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:.92rem;background:var(--card);border-radius:8px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}th{background:#eef2ec}tr:last-child td{border-bottom:none}
+  .run{background:#1b2733;color:#e6edf3;border-radius:10px;padding:14px 18px;margin:16px 0;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.85rem}.run .p{color:#7ee787}
+  .nav{display:flex;justify-content:space-between;margin-top:46px;gap:12px;flex-wrap:wrap}
+  .nav a{flex:1;min-width:200px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;transition:border-color .12s,transform .12s}
+  .nav a:hover{border-color:var(--green);transform:translateY(-2px)}.nav .lab{font-size:.78rem;color:var(--muted)}.nav .ttl{font-weight:600}.nav .next{text-align:right}
+  .pill{display:inline-block;background:#eef2ec;border:1px solid var(--border);border-radius:20px;padding:2px 12px;font-size:.8rem;margin:2px 4px 2px 0;color:var(--muted)}
+  .ex li{margin:8px 0}
+</style>
+</head>
+<body>
+<div class="top"><div class="inner">
+  <div class="crumb"><a href="../../../../../index.html">🌱 Course Home</a> / Level 5</div>
+  <div class="lvl">LEVEL 5 OF 10</div>
+  <h1>Data with Spring Data JPA</h1>
+  <p>Store and query real data — with almost no SQL.</p>
+</div></div>
+
+<div class="wrap">
+  <div class="learn">
+    <h3>🎯 What you'll learn</h3>
+    <ul>
+      <li>What JPA, Hibernate, and an ORM are</li>
+      <li>Mapping a class to a table with <code>@Entity</code>, <code>@Id</code>, <code>@GeneratedValue</code></li>
+      <li>The repository pattern: <code>JpaRepository</code> gives you CRUD for free</li>
+      <li><strong>Derived queries</strong> (queries from method names) and custom <code>@Query</code></li>
+      <li>Building a complete CRUD REST API with correct HTTP status codes</li>
+      <li>Browsing your data live in the H2 console</li>
+    </ul>
+  </div>
+
+  <h2>1. The big idea: an ORM</h2>
+  <p>Databases store <em>rows</em> in <em>tables</em>; Java works with <em>objects</em>. An
+  <strong>ORM</strong> (Object-Relational Mapper) bridges the two so you can save and load objects without
+  writing SQL by hand. <strong>JPA</strong> is the Java standard for this; <strong>Hibernate</strong> is the
+  implementation Spring Boot uses. <strong>Spring Data JPA</strong> adds an even higher layer — the
+  repository — on top.</p>
+  <div class="tip">We use <strong>H2</strong>, a database that runs entirely in memory. No install, no
+  server — and it resets every restart, which is perfect while learning.</div>
+
+  <h2>2. The entity = a table</h2>
+<pre><code><span class="k">@Entity</span>
+<span class="k">public class</span> Book {
+    <span class="k">@Id</span>
+    <span class="k">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)  <span class="c">// DB auto-increments the id</span>
+    <span class="k">private</span> Long id;
+
+    <span class="k">private</span> String title;
+    <span class="k">private</span> String author;
+    <span class="k">private int</span> publishedYear;
+    <span class="c">// no-args constructor + getters/setters (JPA needs them)</span>
+}</code></pre>
+  <table>
+    <tr><th>Annotation</th><th>Meaning</th></tr>
+    <tr><td><code>@Entity</code></td><td>map this class to a table (default name: <code>BOOK</code>)</td></tr>
+    <tr><td><code>@Id</code></td><td>this field is the primary key</td></tr>
+    <tr><td><code>@GeneratedValue</code></td><td>let the database assign the id automatically</td></tr>
+    <tr><td><code>@Column</code> (optional)</td><td>customise the column (name, length, nullable…)</td></tr>
+  </table>
+
+  <h2>3. The repository = CRUD for free</h2>
+<pre><code><span class="k">public interface</span> BookRepository <span class="k">extends</span> JpaRepository&lt;Book, Long&gt; { }</code></pre>
+  <p>That empty interface already gives you:</p>
+<pre><code>save(book)        findById(id)      findAll()
+deleteById(id)    count()           existsById(id)    ...</code></pre>
+  <p>You write <em>no</em> implementation. Spring Data generates it at runtime. <code>save()</code> is clever:
+  it INSERTs when the id is null and UPDATEs when it isn't.</p>
+
+  <h3>Derived queries — the method name IS the query</h3>
+<pre><code>List&lt;Book&gt; findByAuthorContainingIgnoreCase(String author);
+List&lt;Book&gt; findByPublishedYearGreaterThanEqual(<span class="k">int</span> year);</code></pre>
+  <p>Spring Data parses these names and writes the SQL. Keywords include
+  <code>Containing</code>, <code>GreaterThan</code>, <code>Between</code>, <code>OrderBy</code>,
+  <code>And</code>, <code>Or</code>…</p>
+
+  <h3>Custom queries — when names get long</h3>
+<pre><code><span class="k">@Query</span>(<span class="s">"SELECT b FROM Book b WHERE b.title LIKE %:keyword% OR b.author LIKE %:keyword%"</span>)
+List&lt;Book&gt; search(<span class="k">@Param</span>(<span class="s">"keyword"</span>) String keyword);</code></pre>
+  <p>This is <strong>JPQL</strong> — it queries your <em>entities and fields</em>, not raw table/column names.</p>
+
+  <h2>4. Layers: Controller → Service → Repository</h2>
+  <p>A clean, conventional structure you'll see everywhere:</p>
+  <table>
+    <tr><th>Layer</th><th>Responsibility</th></tr>
+    <tr><td>Controller</td><td>HTTP: parse the request, return a response + status code</td></tr>
+    <tr><td>Service</td><td>business logic; coordinates repositories</td></tr>
+    <tr><td>Repository</td><td>talk to the database</td></tr>
+  </table>
+
+  <h2>5. CRUD with correct status codes</h2>
+  <table>
+    <tr><th>Operation</th><th>Endpoint</th><th>Success status</th></tr>
+    <tr><td>List</td><td><code>GET /api/books</code></td><td>200 OK</td></tr>
+    <tr><td>Read one</td><td><code>GET /api/books/{id}</code></td><td>200, or 404 if missing</td></tr>
+    <tr><td>Create</td><td><code>POST /api/books</code></td><td>201 Created (+ Location header)</td></tr>
+    <tr><td>Update</td><td><code>PUT /api/books/{id}</code></td><td>200, or 404</td></tr>
+    <tr><td>Delete</td><td><code>DELETE /api/books/{id}</code></td><td>204 No Content, or 404</td></tr>
+  </table>
+  <p><code>ResponseEntity</code> is how we set those status codes. <code>ResponseEntity.of(optional)</code> is a
+  neat shortcut: present → 200 with body, empty → 404.</p>
+
+  <h2>6. Run it &amp; explore</h2>
+  <div class="run"><span class="p">$</span> ./mvnw -pl level-05-data-jpa spring-boot:run</div>
+  <div class="run">
+    http://localhost:8085/api/books<br>
+    http://localhost:8085/api/books/1<br>
+    http://localhost:8085/api/books/search?author=tolk<br><br>
+    <span class="p"># create one</span><br>
+    curl -X POST localhost:8085/api/books -H "Content-Type: application/json" \<br>
+    &nbsp;&nbsp;-d "{\"title\":\"Refactoring\",\"author\":\"Martin Fowler\",\"publishedYear\":1999}"<br><br>
+    <span class="p"># browse the DB in your browser:</span><br>
+    http://localhost:8085/h2-console   <span class="c">(JDBC URL: jdbc:h2:mem:booksdb · user: sa · no password)</span>
+  </div>
+  <div class="note">Watch your terminal: with <code>spring.jpa.show-sql=true</code>, Hibernate prints the
+  exact SQL it runs for each call. Reading it is the fastest way to understand what JPA is doing.</div>
+
+  <p><span class="pill">JPA / Hibernate / ORM</span><span class="pill">@Entity</span><span class="pill">@Id</span>
+     <span class="pill">@GeneratedValue</span><span class="pill">JpaRepository</span><span class="pill">derived queries</span>
+     <span class="pill">@Query / JPQL</span><span class="pill">H2</span><span class="pill">ResponseEntity</span><span class="pill">CRUD</span></p>
+
+  <h2>✏️ Exercises</h2>
+  <ol class="ex">
+    <li>Add a <code>genre</code> field to <code>Book</code>; add a derived query <code>findByGenre(String)</code> and an endpoint for it.</li>
+    <li>Add <code>findByPublishedYearBetween(int start, int end)</code> and expose it.</li>
+    <li>Use the <code>search</code> <code>@Query</code> in the service and add <code>GET /api/books/find?q=...</code>.</li>
+    <li>Open the H2 console, run <code>SELECT * FROM BOOK;</code>, then create a book via curl and re-run the query.</li>
+  </ol>
+
+  <div class="nav">
+    <a href="../../../../../level-04-configuration-profiles/src/main/resources/static/index.html"><div class="lab">← Previous</div><div class="ttl">Level 4: Configuration & Profiles</div></a>
+    <a class="next" href="../../../../../level-06-validation-exceptions/src/main/resources/static/index.html"><div class="lab">Next →</div><div class="ttl">Level 6: Validation & Errors</div></a>
+  </div>
+</div>
+</body>
+</html>

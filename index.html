@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring Boot — From Zero to 7/10</title>
+<style>
+  :root{
+    --green:#6db33f; --green-dark:#4f8a2e; --ink:#1b1f23; --muted:#5b6770;
+    --bg:#f6f8f5; --card:#ffffff; --border:#e3e8e1; --code-bg:#1b2733; --code-ink:#e6edf3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       color:var(--ink);background:var(--bg);line-height:1.6}
+  header{background:linear-gradient(135deg,#2e3a2a,#1b2417);color:#fff;padding:56px 24px 64px;text-align:center}
+  header .leaf{font-size:48px}
+  header h1{margin:8px 0 6px;font-size:2.4rem;letter-spacing:-.5px}
+  header p{margin:0 auto;max-width:680px;color:#d6e2cf;font-size:1.1rem}
+  .wrap{max-width:1000px;margin:-32px auto 64px;padding:0 20px}
+  .levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+  .card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);
+        border-radius:14px;padding:20px 22px;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:transform .12s,box-shadow .12s,border-color .12s}
+  .card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.10);border-color:var(--green)}
+  .badge{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:10px;
+         background:var(--green);color:#fff;font-weight:700;font-size:1.1rem;margin-bottom:12px}
+  .card h3{margin:0 0 6px;font-size:1.15rem}
+  .card p{margin:0;color:var(--muted);font-size:.93rem}
+  .meter{display:flex;align-items:center;gap:10px;margin:28px 0 4px;color:var(--muted);font-size:.9rem}
+  .bar{flex:1;height:10px;background:#e6ece2;border-radius:6px;overflow:hidden}
+  .bar > span{display:block;height:100%;width:70%;background:linear-gradient(90deg,var(--green),var(--green-dark))}
+  .note{background:#eef5e8;border:1px solid #d6e6c9;border-left:4px solid var(--green);
+        padding:14px 18px;border-radius:8px;margin:26px 0;color:#33502a}
+  code{background:#eef2ec;padding:2px 6px;border-radius:5px;font-family:"SF Mono",Consolas,Menlo,monospace;font-size:.88em}
+  footer{text-align:center;color:var(--muted);padding:30px;font-size:.88rem}
+  h2.section{margin:34px 0 6px;font-size:1.4rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="leaf">🌱</div>
+  <h1>Spring Boot — From Zero to 7/10</h1>
+  <p>Ten levels. Each one a complete, runnable app plus a plain-language lesson.
+     Start at Level 1 knowing nothing; finish Level 10 as a confident Spring Boot developer.</p>
+</header>
+
+<div class="wrap">
+  <div class="meter">
+    <span>Beginner</span>
+    <div class="bar"><span></span></div>
+    <span><strong>~7/10</strong> by Level 10</span>
+  </div>
+
+  <div class="note">
+    <strong>New here?</strong> Read the <code>README.md</code> at the repo root, then work through the
+    levels <strong>in order</strong> — each one builds on the last. To run a level's app:
+    <code>./mvnw -pl level-02-rest-controllers spring-boot:run</code>
+  </div>
+
+  <h2 class="section">The 10 Levels</h2>
+  <div class="levels">
+    <a class="card" href="level-01-hello-springboot/src/main/resources/static/index.html">
+      <div class="badge">1</div><h3>Hello Spring Boot</h3>
+      <p>What Spring Boot is, the magic of <code>@SpringBootApplication</code>, starters, and the IoC container.</p>
+    </a>
+    <a class="card" href="level-02-rest-controllers/src/main/resources/static/index.html">
+      <div class="badge">2</div><h3>REST Controllers</h3>
+      <p>Build your first web API: <code>@RestController</code>, GET/POST, path & query params, JSON.</p>
+    </a>
+    <a class="card" href="level-03-dependency-injection/src/main/resources/static/index.html">
+      <div class="badge">3</div><h3>Dependency Injection</h3>
+      <p>The heart of Spring: beans, <code>@Service</code>, constructor injection, <code>@Bean</code>.</p>
+    </a>
+    <a class="card" href="level-04-configuration-profiles/src/main/resources/static/index.html">
+      <div class="badge">4</div><h3>Configuration & Profiles</h3>
+      <p>Externalise settings with <code>application.yml</code>, <code>@Value</code>, profiles for dev/prod.</p>
+    </a>
+    <a class="card" href="level-05-data-jpa/src/main/resources/static/index.html">
+      <div class="badge">5</div><h3>Data with JPA</h3>
+      <p>Persist data: <code>@Entity</code>, <code>JpaRepository</code>, the H2 database, full CRUD.</p>
+    </a>
+    <a class="card" href="level-06-validation-exceptions/src/main/resources/static/index.html">
+      <div class="badge">6</div><h3>Validation & Errors</h3>
+      <p>Validate input, use DTOs, and return clean error responses with <code>@ControllerAdvice</code>.</p>
+    </a>
+    <a class="card" href="level-07-testing/src/main/resources/static/index.html">
+      <div class="badge">7</div><h3>Testing</h3>
+      <p>JUnit 5, Mockito, slice tests (<code>@WebMvcTest</code>, <code>@DataJpaTest</code>), MockMvc.</p>
+    </a>
+    <a class="card" href="level-08-security/src/main/resources/static/index.html">
+      <div class="badge">8</div><h3>Security</h3>
+      <p>Spring Security, password hashing, roles, method security — plus how JWT works.</p>
+    </a>
+    <a class="card" href="level-09-production-ready/src/main/resources/static/index.html">
+      <div class="badge">9</div><h3>Production-Ready</h3>
+      <p>Actuator, Swagger/OpenAPI docs, caching, scheduling, async, structured logging.</p>
+    </a>
+    <a class="card" href="level-10-capstone/src/main/resources/static/index.html">
+      <div class="badge">10</div><h3>Capstone</h3>
+      <p>Entity relationships, pagination, layered architecture — all the pieces, one real app.</p>
+    </a>
+  </div>
+</div>
+
+<footer>Spring Boot Course · built as a learning scaffold · run any level with <code>./mvnw -pl &lt;level&gt; spring-boot:run</code></footer>
+</body>
+</html>

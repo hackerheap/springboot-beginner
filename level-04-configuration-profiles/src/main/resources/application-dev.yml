@@ -1,0 +1,14 @@
+# =====================================================================
+# application-dev.yml  —  loaded ONLY when the "dev" profile is active.
+# Values here OVERRIDE the base application.yml.
+# =====================================================================
+
+app:
+  environment: development
+  description: Developer-friendly settings (verbose, relaxed limits)
+  max-items: 5
+
+# You can also tune logging per profile.
+logging:
+  level:
+    com.learn.springboot.level04: DEBUG
